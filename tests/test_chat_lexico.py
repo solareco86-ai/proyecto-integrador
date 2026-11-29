@@ -5,7 +5,14 @@ import yaml
 
 from src.application.services.lexico_institucional_service import LexicoInstitucionalService
 from src.application.services.text_morphology_service import TextMorphologyService
-from src.domain.conversacion.interpretacion import CATEGORIA_CARRERA, CATEGORIA_RUIDO, CATEGORIA_TRAMITE, Simbolo
+from src.domain.conversacion.interpretacion import (
+    CATEGORIA_CARRERA,
+    CATEGORIA_NUCLEO,
+    CATEGORIA_PEDIDO,
+    CATEGORIA_RUIDO,
+    CATEGORIA_TRAMITE,
+    Simbolo,
+)
 from src.infrastructure.gateways.nltk_nlp_gateway import NltkNLPGateway
 
 
@@ -86,6 +93,7 @@ CORPUS: list[tuple[str, set[str], str | None]] = [
     ("hay becas para hotelería?", {"becas"}, "hoteleria"),
     ("cuándo son los finales de RRHH", {"mesas_examen"}, "recursos-humanos"),
     ("correlativas de higiene", {"correlatividades"}, "higiene-y-seguridad"),
+    ("cuánto cuesta estudiar ahí", {"costos"}, None),
 ]
 
 
@@ -101,3 +109,33 @@ def test_corpus_de_consultas_reales(
     assert {s.valor for s in simbolos if s.categoria == CATEGORIA_TRAMITE} == tramites
     carreras = {s.valor for s in simbolos if s.categoria == CATEGORIA_CARRERA}
     assert carreras == ({carrera} if carrera else set())
+
+
+# Cada consulta tiene UNA sola pista para su categoría: si se borra esa forma
+# del léxico (o de abreviaturas.yaml, que convierte costo/precio en arancel),
+# el test falla. Revisión de #164: sin estos casos se podía borrar "cuesta"
+# y la suite seguía en verde.
+FORMAS_UNICAS: list[tuple[str, str, str]] = [
+    ("la carrera cuesta algo?", CATEGORIA_TRAMITE, "costos"),
+    ("tiene costo turismo?", CATEGORIA_TRAMITE, "costos"),
+    ("precio de hotelería", CATEGORIA_TRAMITE, "costos"),
+    ("es gratis?", CATEGORIA_TRAMITE, "costos"),
+    ("hay que pagar algo?", CATEGORIA_TRAMITE, "costos"),
+    ("info de logística", CATEGORIA_PEDIDO, "pedido"),
+    ("título de turismo", CATEGORIA_NUCLEO, "carrera"),
+    ("modalidad de rrhh", CATEGORIA_NUCLEO, "carrera"),
+    ("anotar en hotelería", CATEGORIA_TRAMITE, "inscripcion"),
+    ("hasta qué hora es?", CATEGORIA_TRAMITE, "horarios"),
+]
+
+
+@pytest.mark.parametrize(("consulta", "categoria", "valor"), FORMAS_UNICAS)
+def test_forma_unica_se_reconoce(
+    consulta: str,
+    categoria: str,
+    valor: str,
+    morphology: TextMorphologyService,
+    lexico: LexicoInstitucionalService,
+) -> None:
+    simbolos = lexico.etiquetar(morphology.analyze(consulta).tokens)
+    assert (categoria, valor) in {(s.categoria, s.valor) for s in simbolos}
