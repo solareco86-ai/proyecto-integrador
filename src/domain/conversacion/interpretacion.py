@@ -40,3 +40,7 @@ class Interpretacion:
     confianza: float
     aceptada: bool
     regla: str | None = None
+    # Si se rechazó por conflicto: rasgo en disputa ("carrera", "anio", "tramite")
+    # y sus valores en el orden de la consulta, para pedir una aclaración.
+    rasgo_conflicto: str | None = None
+    opciones: tuple[str, ...] = ()

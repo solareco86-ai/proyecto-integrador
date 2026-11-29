@@ -103,14 +103,18 @@ sitio no publica el plan por año. Entonces el motor **deriva a Secretaría** en
 | hay becas? | `becas` → derivación (sin datos en `data/`) | consulta_tramite |
 | que carreras hay | `info_carrera` (lista de carreras) | consulta_carrera |
 | Hola, buenas tardes | `saludo` | saludo |
-| **horarios de logistica y de turismo** | rechazada: dos carreras | conflicto_entidades |
-| **inscripcion y becas** | rechazada: dos trámites | conflicto_entidades |
-| **materias de primer año y de segundo año** | rechazada: dos años | conflicto_entidades |
-| **primer año** | rechazada: sin trámite ni carrera | sin_nucleo |
+| **horarios de logistica y de turismo** | rechazada: dos carreras → "¿Sobre cuál querés saber: Logística o Turismo?" | conflicto_entidades |
+| **inscripcion y becas** | rechazada: dos trámites → "¿Por cuál querés empezar: la inscripción o las becas?" | conflicto_entidades |
+| **materias de primer año y de segundo año** | rechazada: dos años → "¿Sobre qué año de cursada querés saber: 1.° año o 2.° año?" | conflicto_entidades |
+| **primer año** | rechazada: sin trámite ni carrera → fuera de dominio | sin_nucleo |
 | **me gusta el futbol** | rechazada: fuera de dominio | sin_nucleo |
 
-Las intenciones `correlatividades`, `mesas_examen` y `becas` no tienen datos publicados en `data/`, por lo que
-siempre derivan a Secretaría (AGENTS.md §7.5).
+Una consulta rechazada por `conflicto_entidades` no se trata como fuera de dominio: la gramática informa el
+rasgo en disputa y sus valores (`Interpretacion.rasgo_conflicto` y `opciones`), y la respuesta pregunta cuál
+quiso decir con la plantilla `aclaracion` de `intenciones.yaml`. Solo `sin_nucleo` responde "no pude entender".
+
+Las intenciones `correlatividades`, `mesas_examen`, `becas`, `cupos` e `inicio_clases` no tienen datos publicados
+en `data/`, por lo que siempre derivan a Secretaría (AGENTS.md §7.5).
 
 ## 5. Cómo probarlo
 
@@ -123,7 +127,9 @@ curl -X POST http://localhost:8000/api/v1/chat/text \
 
 ## 6. Limitaciones conocidas
 
-- La expansión de abreviaturas del Eje 1.2 se aplica antes de quitar la puntuación, por lo que "rrhh?" (con el
-  signo pegado) no se expande.
-- La gramática acepta una sola carrera, un solo año y un solo trámite por consulta; las consultas compuestas se
-  rechazan y se pide reformularlas.
+- La gramática acepta una sola carrera, un solo año y un solo trámite por consulta; ante una consulta compuesta
+  se pide elegir una opción y no se responden las dos a la vez.
+- Los pesos de confianza (0,90 / 0,85 / 0,95, piso 0,5 y umbral 0,6) se eligieron a criterio y se calibrarán
+  con un conjunto de evaluación en el Eje 1.4.
+- El léxico solo reconoce las formas que anticipa: las consultas reales nuevas se agregan primero al corpus de
+  `tests/test_chat_lexico.py` y después a `lexico.yaml`.

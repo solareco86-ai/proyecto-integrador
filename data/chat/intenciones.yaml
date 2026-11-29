@@ -13,8 +13,11 @@
 #   {resolucion}, {materias_destacadas}  -> de data/content/carreras.yaml
 #   {lista_carreras}                     -> títulos de data/content/carreras.yaml
 #   {email}                              -> contactEmail de data/config/brand.yaml
+#   {opciones}                           -> solo en "aclaracion": valores en conflicto
 # Los textos generales replican las respuestas oficiales publicadas en
-# data/content/home_sections.yaml (preguntas frecuentes e ingreso).
+# data/content/home_sections.yaml (preguntas frecuentes e ingreso); un test
+# verifica que los datos clave sigan coincidiendo con la home.
+# "etiqueta" es el nombre del trámite que se muestra al pedir una aclaración.
 
 umbral_confianza: 0.6
 
@@ -28,6 +31,19 @@ fuera_de_dominio:
   sources:
     - "/carreras"
 
+# La consulta mezcla dos valores del mismo rasgo ("hotelería y turismo"):
+# se pregunta cuál, en lugar de responder que no se entendió.
+aclaracion:
+  carrera:
+    reply: "Tu consulta menciona más de una carrera. ¿Sobre cuál querés saber: {opciones}?"
+    sources: ["/carreras"]
+  tramite:
+    reply: "Tu consulta incluye varios temas. ¿Por cuál querés empezar: {opciones}?"
+    sources: ["/"]
+  anio:
+    reply: "¿Sobre qué año de cursada querés saber: {opciones}?"
+    sources: ["/carreras"]
+
 intenciones:
   saludo:
     reply: "¡Hola! Soy el asistente virtual del ISFT N° 199. ¿Querés saber sobre alguna carrera, la inscripción o los horarios?"
@@ -40,6 +56,7 @@ intenciones:
     sources_carrera: ["/carreras/{slug}"]
 
   plan_estudios:
+    etiqueta: el plan de estudios
     reply: "¿De qué carrera querés conocer las materias? Las opciones son: {lista_carreras}."
     sources: ["/carreras"]
     reply_carrera: "Algunas materias destacadas de la {title} son: {materias_destacadas}."
@@ -47,34 +64,41 @@ intenciones:
     # Sin reply_anio: el sitio no publica el plan desglosado por año -> deriva.
 
   duracion:
+    etiqueta: la duración
     reply: "¿De qué carrera querés saber la duración? Las opciones son: {lista_carreras}."
     sources: ["/carreras"]
     reply_carrera: "La {title} dura {duracion}."
     sources_carrera: ["/carreras/{slug}"]
 
   horarios:
-    reply: "El horario de cursada es vespertino, de lunes a viernes de 18:00 a 22:30 hs, pensado para compatibilizar trabajo y estudio."
+    etiqueta: los horarios
+    reply: "El horario de cursada es vespertino, de lunes a viernes de 18:00 a 22:30 hs, diseñado especialmente para compatibilizar trabajo y estudio."
     sources: ["/"]
     reply_carrera: "La {title} se cursa en turno {turno}."
     sources_carrera: ["/carreras/{slug}"]
 
   inscripcion:
-    reply: "Para inscribirte necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y la planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
+    etiqueta: la inscripción
+    reply: "Para inscribirte necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
     sources: ["/", "/contact"]
-    reply_carrera: "Para inscribirte en la {title} necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y la planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
+    reply_carrera: "Para inscribirte en la {title} necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
     sources_carrera: ["/carreras/{slug}", "/contact"]
 
   sedes:
-    reply: "La sede está ubicada en Maestra Celina Voena 1750, El Talar, Tigre. Cuenta con acceso rápido desde Panamericana y varias líneas de colectivos."
+    etiqueta: la sede
+    reply: "La sede está ubicada en Maestra Celina Voena 1750, El Talar, Tigre. Cuenta con acceso rápido desde Panamericana y múltiples líneas de colectivos."
     sources: ["/"]
 
   costos:
-    reply: "Todas las tecnicaturas del ISFT N° 199 son públicas y 100 % gratuitas: no se cobra matrícula ni cuota."
+    etiqueta: los costos
+    reply: "El ISFT N° 199 es una institución de educación pública y estatal dependiente de la DGCyE de la Provincia de Buenos Aires. Todas las tecnicaturas son 100% gratuitas."
     sources: ["/"]
-    reply_carrera: "La {title} es pública y 100 % gratuita: no se cobra matrícula ni cuota."
+    reply_carrera: "La {title} es pública y 100% gratuita, como todas las tecnicaturas del ISFT N° 199."
     sources_carrera: ["/carreras/{slug}"]
 
   # Sin datos publicados en data/: siempre derivan a Secretaría.
-  correlatividades: {}
-  mesas_examen: {}
-  becas: {}
+  correlatividades: {etiqueta: las correlatividades}
+  mesas_examen: {etiqueta: las mesas de examen}
+  becas: {etiqueta: las becas}
+  cupos: {etiqueta: los cupos}
+  inicio_clases: {etiqueta: el inicio de clases}
