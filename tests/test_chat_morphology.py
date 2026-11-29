@@ -70,3 +70,7 @@ def test_pos_tagging_aislado(nlp_gateway: NLPProcessorGateway) -> None:
     assert tag_dict["en"] == "ADP"
     assert tag_dict["2026"] == "NUM"
     assert tag_dict["ofrece"] == "VERB"
+
+
+def test_abreviatura_con_signo_pegado_se_expande(morphology_service: TextMorphologyService) -> None:
+    assert morphology_service.normalize("¿Cuánto cuesta RRHH?") == "cuanto cuesta recursos humanos"
