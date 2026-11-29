@@ -184,7 +184,8 @@ async def test_endpoint_dos_carreras_pregunta_cual() -> None:
 DATOS_DE_LA_HOME: list[tuple[str, str]] = [
     ("horarios", "de lunes a viernes de 18:00 a 22:30 hs"),
     ("sedes", "Maestra Celina Voena 1750, El Talar, Tigre"),
-    ("inscripcion", "secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla"),
+    ("inscripcion", "constancia de título en trámite"),
+    ("inscripcion", "fotocopia de DNI vigente"),
     ("costos", "100% gratuitas"),
 ]
 
@@ -197,3 +198,47 @@ def test_respuestas_coinciden_con_las_preguntas_frecuentes_de_la_home(
         respuestas_faq = [q["answer"] for q in yaml.safe_load(f)["faq"]["questions"]]
     assert any(dato in respuesta for respuesta in respuestas_faq), f"La home ya no publica: {dato}"
     assert dato in servicio.responder(aceptada(intencion)).texto
+
+
+# --- Requisitos de inscripción (AGENTS.md §7.4 y "admision" de la home) --------
+
+REQUISITOS_DE_INSCRIPCION: list[str] = [
+    "título secundario completo o constancia de título en trámite",
+    "fotocopia de DNI vigente",
+    "analítico del secundario",
+    "partida de nacimiento",
+    "2 fotos 4x4",
+    "certificado de aptitud psicofísica",
+    "pendiente de publicación",
+]
+
+
+@pytest.mark.parametrize("requisito", REQUISITOS_DE_INSCRIPCION)
+@pytest.mark.parametrize("carrera", [None, "logistica"])
+def test_inscripcion_nombra_cada_requisito(
+    requisito: str, carrera: str | None, servicio: RespuestasChatService
+) -> None:
+    assert requisito in servicio.responder(aceptada("inscripcion", carrera=carrera)).texto
+
+
+def test_planilla_figura_como_pendiente_en_la_home() -> None:
+    with open("data/content/home_sections.yaml", encoding="utf-8") as f:
+        requisitos = [r["text"] for r in yaml.safe_load(f)["admision"]["requisitos"]]
+    assert "Planilla de inscripción (archivo pendiente de publicación)" in requisitos
+
+
+# --- Casos de la revisión de #164 ------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_endpoint_cuanto_cuesta_estudiar_ahi_es_costos() -> None:
+    data = await consultar("cuánto cuesta estudiar ahí")
+    assert data["intent"] == "costos"
+    assert "100% gratuitas" in data["reply"]
+
+
+@pytest.mark.asyncio
+async def test_endpoint_diferencia_entre_dos_carreras_pide_aclaracion() -> None:
+    data = await consultar("diferencia entre turismo y hotelería")
+    assert data["intent"] == "aclaracion"
+    assert "Turismo o Hotelería" in data["reply"]
