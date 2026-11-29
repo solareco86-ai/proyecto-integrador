@@ -1,8 +1,7 @@
 import os
-from typing import Any, cast
+from typing import cast
 
-import yaml
-
+from src.application.services.datos_yaml import como_dict, como_lista, leer_yaml
 from src.application.services.text_morphology_service import TextMorphologyService
 from src.domain.conversacion.interpretacion import (
     CATEGORIA_CARRERA,
@@ -20,28 +19,6 @@ from src.domain.conversacion.token import Token
 # Longitud mínima de una raíz para reconocer variantes morfológicas por stem
 # (evita colisiones de raíces cortas, p. ej. "mesa" / "mes").
 _LONGITUD_MINIMA_STEM = 4
-
-
-def _leer_yaml(path: str) -> dict[str, Any]:
-    if not os.path.exists(path):
-        return {}
-    with open(path, encoding="utf-8") as f:
-        loaded: Any = yaml.safe_load(f)
-    if isinstance(loaded, dict):
-        return cast(dict[str, Any], loaded)
-    return {}
-
-
-def _como_lista(valor: object) -> list[str]:
-    if isinstance(valor, list):
-        return [str(item) for item in cast(list[object], valor)]
-    return []
-
-
-def _como_dict(valor: object) -> dict[str, object]:
-    if isinstance(valor, dict):
-        return {str(k): v for k, v in cast(dict[object, object], valor).items()}
-    return {}
 
 
 class LexicoInstitucionalService:
@@ -70,14 +47,14 @@ class LexicoInstitucionalService:
                 self.raices.setdefault(raiz, (categoria, valor))
 
     def _registrar_lista(self, formas: object, categoria: str, valor: str) -> None:
-        for forma in _como_lista(formas):
+        for forma in como_lista(formas):
             self._registrar(forma, categoria, valor)
 
     def _registrar_carreras(self, alias: dict[str, object]) -> None:
         """Títulos oficiales de carreras.yaml + alias coloquiales del léxico, por slug."""
-        carreras_data = _leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
+        carreras_data = leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
         for carrera_obj in cast(list[object], carreras_data.get("carreras", [])):
-            carrera = _como_dict(carrera_obj)
+            carrera = como_dict(carrera_obj)
             slug = str(carrera.get("slug", ""))
             if not slug:
                 continue
@@ -86,14 +63,14 @@ class LexicoInstitucionalService:
             self._registrar_lista(alias.get(slug), CATEGORIA_CARRERA, slug)
 
     def _cargar(self) -> None:
-        lexico = _leer_yaml(os.path.join(self.data_dir, "chat", "lexico.yaml"))
+        lexico = leer_yaml(os.path.join(self.data_dir, "chat", "lexico.yaml"))
         # Orden de registro = prioridad: lo específico antes que lo genérico.
-        for tramite, formas in _como_dict(lexico.get("tramites")).items():
+        for tramite, formas in como_dict(lexico.get("tramites")).items():
             self._registrar_lista(formas, CATEGORIA_TRAMITE, tramite)
-        self._registrar_carreras(_como_dict(lexico.get("carreras")))
+        self._registrar_carreras(como_dict(lexico.get("carreras")))
         self._registrar_lista(lexico.get("nucleo_carrera"), CATEGORIA_NUCLEO, "carrera")
         self._registrar_lista(lexico.get("saludos"), CATEGORIA_SALUDO, "saludo")
-        for numero, formas in _como_dict(lexico.get("ordinales")).items():
+        for numero, formas in como_dict(lexico.get("ordinales")).items():
             self._registrar_lista(formas, CATEGORIA_ORDINAL, numero)
         self._registrar_lista(lexico.get("marcador_anio"), CATEGORIA_MARCA_ANIO, "anio")
         self._registrar_lista(lexico.get("pedidos"), CATEGORIA_PEDIDO, "pedido")

@@ -1,34 +1,11 @@
 import os
-from typing import Any, cast
+from typing import cast
 
-import yaml
-
+from src.application.services.datos_yaml import como_dict, como_lista, leer_yaml
 from src.domain.conversacion.interpretacion import INTENCION_FUERA_DE_DOMINIO, Interpretacion
 from src.domain.conversacion.respuesta import Respuesta
 
 _UMBRAL_POR_DEFECTO = 0.6
-
-
-def _leer_yaml(path: str) -> dict[str, Any]:
-    if not os.path.exists(path):
-        return {}
-    with open(path, encoding="utf-8") as f:
-        loaded: Any = yaml.safe_load(f)
-    if isinstance(loaded, dict):
-        return cast(dict[str, Any], loaded)
-    return {}
-
-
-def _como_dict(valor: object) -> dict[str, object]:
-    if isinstance(valor, dict):
-        return {str(k): v for k, v in cast(dict[object, object], valor).items()}
-    return {}
-
-
-def _como_lista(valor: object) -> list[str]:
-    if isinstance(valor, list):
-        return [str(item) for item in cast(list[object], valor)]
-    return []
 
 
 def _enumerar(items: list[str]) -> str:
@@ -53,18 +30,18 @@ class RespuestasChatService:
 
     def __init__(self, data_dir: str | None = None) -> None:
         self.data_dir: str = data_dir or os.getenv("DATA_DIR", "data")
-        config = _leer_yaml(os.path.join(self.data_dir, "chat", "intenciones.yaml"))
-        brand = _leer_yaml(os.path.join(self.data_dir, "config", "brand.yaml"))
-        carreras_data = _leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
+        config = leer_yaml(os.path.join(self.data_dir, "chat", "intenciones.yaml"))
+        brand = leer_yaml(os.path.join(self.data_dir, "config", "brand.yaml"))
+        carreras_data = leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
 
         self.umbral: float = float(config.get("umbral_confianza", _UMBRAL_POR_DEFECTO))
-        self.intenciones: dict[str, object] = _como_dict(config.get("intenciones"))
-        self.derivacion: dict[str, object] = _como_dict(config.get("derivacion"))
-        self.fuera_de_dominio: dict[str, object] = _como_dict(config.get("fuera_de_dominio"))
+        self.intenciones: dict[str, object] = como_dict(config.get("intenciones"))
+        self.derivacion: dict[str, object] = como_dict(config.get("derivacion"))
+        self.fuera_de_dominio: dict[str, object] = como_dict(config.get("fuera_de_dominio"))
         self.email: str = str(brand.get("contactEmail", ""))
         self.carreras: dict[str, dict[str, object]] = {}
         for carrera_obj in cast(list[object], carreras_data.get("carreras", [])):
-            carrera = _como_dict(carrera_obj)
+            carrera = como_dict(carrera_obj)
             if carrera.get("slug"):
                 self.carreras[str(carrera["slug"])] = carrera
 
@@ -78,7 +55,7 @@ class RespuestasChatService:
                 variables[campo] = str(carrera.get(campo, ""))
             variables["modalidad"] = _minuscula_inicial(str(carrera.get("modalidad", "")))
             variables["turno"] = _minuscula_inicial(str(carrera.get("turno", "")))
-            variables["materias_destacadas"] = _enumerar(_como_lista(carrera.get("materias_destacadas")))
+            variables["materias_destacadas"] = _enumerar(como_lista(carrera.get("materias_destacadas")))
         return variables
 
     def _armar(
@@ -87,7 +64,7 @@ class RespuestasChatService:
         texto = plantilla.get(f"reply{sufijo}")
         if texto is None:
             return None
-        fuentes = _como_lista(plantilla.get(f"sources{sufijo}", plantilla.get("sources")))
+        fuentes = como_lista(plantilla.get(f"sources{sufijo}", plantilla.get("sources")))
         return Respuesta(
             texto=str(texto).format_map(variables),
             intencion=intencion,
@@ -119,7 +96,7 @@ class RespuestasChatService:
 
         carrera = self.carreras.get(interpretacion.entidades.carrera or "")
         sufijo = self._sufijo(interpretacion, carrera)
-        plantilla = _como_dict(self.intenciones[intencion])
+        plantilla = como_dict(self.intenciones[intencion])
         variables = self._variables(carrera)
         respuesta = self._armar(plantilla, sufijo, intencion, confianza, variables)
         if respuesta is None and sufijo == "_carrera":
