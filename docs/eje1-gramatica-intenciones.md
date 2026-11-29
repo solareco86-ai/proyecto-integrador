@@ -97,6 +97,7 @@ sitio no publica el plan por año. Entonces el motor **deriva a Secretaría** en
 | Consulta | Resultado | Regla |
 |---|---|---|
 | kiero anotarme en logistica | `inscripcion`, carrera `logistica` | consulta_tramite |
+| cuánto cuesta estudiar ahí | `costos`: es gratuita | consulta_tramite |
 | q carreras tienen a la noche | `horarios` | consulta_tramite |
 | cuanto dura la tecnicatura en ciencia de datos | `duracion`, carrera `ciencia-de-datos-ia` | consulta_tramite |
 | materias de logistica del año 1 | `plan_estudios`, año 1 → derivación | consulta_tramite |
@@ -104,6 +105,7 @@ sitio no publica el plan por año. Entonces el motor **deriva a Secretaría** en
 | que carreras hay | `info_carrera` (lista de carreras) | consulta_carrera |
 | Hola, buenas tardes | `saludo` | saludo |
 | **horarios de logistica y de turismo** | rechazada: dos carreras → "¿Sobre cuál querés saber: Logística o Turismo?" | conflicto_entidades |
+| **diferencia entre turismo y hotelería** | rechazada: dos carreras → "¿Sobre cuál querés saber: Turismo o Hotelería?" | conflicto_entidades |
 | **inscripcion y becas** | rechazada: dos trámites → "¿Por cuál querés empezar: la inscripción o las becas?" | conflicto_entidades |
 | **materias de primer año y de segundo año** | rechazada: dos años → "¿Sobre qué año de cursada querés saber: 1.° año o 2.° año?" | conflicto_entidades |
 | **primer año** | rechazada: sin trámite ni carrera → fuera de dominio | sin_nucleo |
