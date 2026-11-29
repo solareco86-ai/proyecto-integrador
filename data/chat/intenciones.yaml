@@ -79,9 +79,10 @@ intenciones:
 
   inscripcion:
     etiqueta: la inscripción
-    reply: "Para inscribirte necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
+    # Requisitos y legajo: AGENTS.md §7.4 y "admision" de data/content/home_sections.yaml.
+    reply: "Para inscribirte necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
     sources: ["/", "/contact"]
-    reply_carrera: "Para inscribirte en la {title} necesitás secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla de inscripción. Podés empezar completando el formulario de consulta del sitio."
+    reply_carrera: "Para inscribirte en la {title} necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
     sources_carrera: ["/carreras/{slug}", "/contact"]
 
   sedes:
