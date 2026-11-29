@@ -29,6 +29,7 @@ pedidos:
   - consultar
   - consulta
   - informacion
+  - info
   - puedo
   - podria
   - hay
@@ -56,6 +57,13 @@ nucleo_carrera:
   - tecnicaturas
   - oferta academica
   - estudiar
+  - titulo
+  - titulos
+  - validez
+  - modalidad
+  - a distancia
+  - virtual
+  - presencial
 
 tramites:
   inscripcion:
@@ -67,6 +75,12 @@ tramites:
     - inscribo
     - ingreso
     - ingresar
+    - anotar
+    - anotarme
+    - anotarse
+    - debo materias
+    - adeudo materias
+    - materias del secundario
     - requisito
     - requisitos
     - documentacion
@@ -90,6 +104,8 @@ tramites:
     - horario
     - horarios
     - horas
+    - hora
+    - a que hora
     - turno
     - turnos
     - a la noche
@@ -108,6 +124,14 @@ tramites:
     - como llegar
     - el talar
   costos:
+    - cuanto sale
+    - cuanto cuesta
+    - cuesta
+    - costo
+    - costos
+    - precio
+    - gratis
+    - hay que pagar
     - arancel
     - aranceles
     - gratuita
@@ -131,6 +155,18 @@ tramites:
     - examenes
     - final
     - finales
+  cupos:
+    - cupo
+    - cupos
+    - vacante
+    - vacantes
+  inicio_clases:
+    - empiezan las clases
+    - empiezan
+    - empieza
+    - comienzan
+    - arrancan
+    - inicio de clases
   becas:
     - beca
     - becas
@@ -157,6 +193,7 @@ carreras:
   recursos-humanos:
     - recursos humanos
     - administracion de recursos humanos
+    - rr hh
   turismo:
     - turismo
   hoteleria:
