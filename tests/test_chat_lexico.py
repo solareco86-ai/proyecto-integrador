@@ -60,3 +60,44 @@ def test_lexico_sin_archivos_queda_vacio(morphology: TextMorphologyService, tmp_
     (tmp_path / "chat").mkdir()
     (tmp_path / "chat" / "lexico.yaml").write_text("- no es un mapa\n", encoding="utf-8")
     assert LexicoInstitucionalService(morphology_service=morphology, data_dir=str(tmp_path)).frases == {}
+
+
+# --- Corpus de consultas reales -----------------------------------------------
+# Formas reales de preguntar: una forma nueva se agrega acá antes que al léxico.
+
+CORPUS: list[tuple[str, set[str], str | None]] = [
+    ("cuánto sale la carrera de turismo", {"costos"}, "turismo"),
+    ("¿Cuál es el plan de estudios de IA?", {"plan_estudios"}, "ciencia-de-datos-ia"),
+    ("cuanto cuesta rrhh?", {"costos"}, "recursos-humanos"),
+    ("hay que pagar algo?", {"costos"}, None),
+    ("es gratis?", {"costos"}, None),
+    ("a que hora se cursa logistica", {"horarios"}, "logistica"),
+    ("que necesito para anotarme", {"inscripcion"}, None),
+    ("me puedo anotar si debo materias del secundario", {"inscripcion"}, None),
+    ("como me inscribo en datos", {"inscripcion"}, "ciencia-de-datos-ia"),
+    ("la carrera de ia es a distancia?", set(), "ciencia-de-datos-ia"),
+    ("que titulo me dan en higiene y seguridad", set(), "higiene-y-seguridad"),
+    ("cuando empiezan las clases", {"inicio_clases"}, None),
+    ("hay cupo para turismo?", {"cupos"}, "turismo"),
+    ("cuantos años dura recursos humanos", {"duracion"}, "recursos-humanos"),
+    ("cuales son las materias de segundo año de logistica", {"plan_estudios"}, "logistica"),
+    ("donde estan ubicados", {"sedes"}, None),
+    ("se puede cursar trabajando?", {"horarios"}, None),
+    ("hay becas para hotelería?", {"becas"}, "hoteleria"),
+    ("cuándo son los finales de RRHH", {"mesas_examen"}, "recursos-humanos"),
+    ("correlativas de higiene", {"correlatividades"}, "higiene-y-seguridad"),
+]
+
+
+@pytest.mark.parametrize(("consulta", "tramites", "carrera"), CORPUS)
+def test_corpus_de_consultas_reales(
+    consulta: str,
+    tramites: set[str],
+    carrera: str | None,
+    morphology: TextMorphologyService,
+    lexico: LexicoInstitucionalService,
+) -> None:
+    simbolos = lexico.etiquetar(morphology.analyze(consulta).tokens)
+    assert {s.valor for s in simbolos if s.categoria == CATEGORIA_TRAMITE} == tramites
+    carreras = {s.valor for s in simbolos if s.categoria == CATEGORIA_CARRERA}
+    assert carreras == ({carrera} if carrera else set())
