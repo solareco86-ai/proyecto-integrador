@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from httpx import ASGITransport, AsyncClient
 
 from src.application.dtos.chat_dto import ChatTextRequest
@@ -131,3 +132,68 @@ async def test_health_informa_clasificacion_de_intenciones_activa() -> None:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as cliente:
         response = await cliente.get("/api/v1/chat/health")
     assert response.json()["modules"]["intent_classification"] is True
+
+
+# --- Aclaración ante conflicto de entidades -----------------------------------
+
+
+def conflicto(rasgo: str, *opciones: str) -> Interpretacion:
+    return Interpretacion(
+        intencion=INTENCION_FUERA_DE_DOMINIO,
+        entidades=Entidades(),
+        confianza=0.0,
+        aceptada=False,
+        rasgo_conflicto=rasgo,
+        opciones=opciones,
+    )
+
+
+@pytest.mark.parametrize(
+    ("interpretacion", "esperado"),
+    [
+        (conflicto("carrera", "hoteleria", "turismo"), "¿Sobre cuál querés saber: Hotelería o Turismo?"),
+        (conflicto("tramite", "inscripcion", "becas"), "¿Por cuál querés empezar: la inscripción o las becas?"),
+        (conflicto("tramite", "inscripcion", "otro_tema"), "la inscripción o otro tema?"),
+        (conflicto("anio", "1", "2"), "¿Sobre qué año de cursada querés saber: 1.° año o 2.° año?"),
+    ],
+)
+def test_conflicto_pide_aclaracion_con_las_opciones(
+    interpretacion: Interpretacion, esperado: str, servicio: RespuestasChatService
+) -> None:
+    respuesta = servicio.responder(interpretacion)
+    assert respuesta.intencion == "aclaracion"
+    assert respuesta.texto.endswith(esperado)
+
+
+def test_conflicto_sin_plantilla_cae_en_fuera_de_dominio(servicio: RespuestasChatService) -> None:
+    assert servicio.responder(conflicto("rasgo_desconocido", "a", "b")).intencion == INTENCION_FUERA_DE_DOMINIO
+
+
+@pytest.mark.asyncio
+async def test_endpoint_dos_carreras_pregunta_cual() -> None:
+    data = await consultar("quiero info de hotelería y turismo")
+    assert data["intent"] == "aclaracion"
+    assert "Hotelería o Turismo" in data["reply"]
+
+
+# --- Consistencia con la home --------------------------------------------------
+# Las respuestas generales replican datos de las preguntas frecuentes de la home.
+# Si Secretaría cambia un dato en home_sections.yaml, este test falla y obliga a
+# actualizar también intenciones.yaml.
+
+DATOS_DE_LA_HOME: list[tuple[str, str]] = [
+    ("horarios", "de lunes a viernes de 18:00 a 22:30 hs"),
+    ("sedes", "Maestra Celina Voena 1750, El Talar, Tigre"),
+    ("inscripcion", "secundario completo (o constancia de título en trámite), fotocopia de DNI vigente y planilla"),
+    ("costos", "100% gratuitas"),
+]
+
+
+@pytest.mark.parametrize(("intencion", "dato"), DATOS_DE_LA_HOME)
+def test_respuestas_coinciden_con_las_preguntas_frecuentes_de_la_home(
+    intencion: str, dato: str, servicio: RespuestasChatService
+) -> None:
+    with open("data/content/home_sections.yaml", encoding="utf-8") as f:
+        respuestas_faq = [q["answer"] for q in yaml.safe_load(f)["faq"]["questions"]]
+    assert any(dato in respuesta for respuesta in respuestas_faq), f"La home ya no publica: {dato}"
+    assert dato in servicio.responder(aceptada(intencion)).texto
