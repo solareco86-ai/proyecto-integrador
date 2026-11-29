@@ -53,6 +53,10 @@ _CONFIANZA_BASE: dict[str, float] = {
 class ConflictoDeUnificacionError(Exception):
     """Dos atributos incompatibles para la misma entidad (p. ej. dos carreras)."""
 
+    def __init__(self, rasgo: str) -> None:
+        super().__init__(rasgo)
+        self.rasgo: str = rasgo
+
 
 @dataclass(frozen=True)
 class _Rasgos:
@@ -66,17 +70,17 @@ class _Rasgos:
 
     def unificar(self, otro: "_Rasgos") -> "_Rasgos":
         return _Rasgos(
-            tramite=_unificar_valor(self.tramite, otro.tramite),
-            carrera=_unificar_valor(self.carrera, otro.carrera),
-            anio=_unificar_valor(self.anio, otro.anio),
+            tramite=_unificar_valor("tramite", self.tramite, otro.tramite),
+            carrera=_unificar_valor("carrera", self.carrera, otro.carrera),
+            anio=_unificar_valor("anio", self.anio, otro.anio),
             nucleo=self.nucleo or otro.nucleo,
             saludo=self.saludo or otro.saludo,
         )
 
 
-def _unificar_valor[T](a: T | None, b: T | None) -> T | None:
+def _unificar_valor[T](rasgo: str, a: T | None, b: T | None) -> T | None:
     if a is not None and b is not None and a != b:
-        raise ConflictoDeUnificacionError(f"{a!r} ≠ {b!r}")
+        raise ConflictoDeUnificacionError(rasgo)
     return a if a is not None else b
 
 
@@ -116,11 +120,22 @@ class GramaticaIntencionesService:
         rasgos, siguiente = self._elemento(simbolos, i)
         return rasgos.unificar(self._cuerpo(simbolos, siguiente))
 
+    def _valores(self, simbolos: list[Simbolo], rasgo: str) -> tuple[str, ...]:
+        """Valores distintos de un rasgo, en el orden en que aparecen en la consulta."""
+        valores: list[str] = []
+        i = 0
+        while i < len(simbolos):
+            rasgos, i = self._elemento(simbolos, i)
+            valor = getattr(rasgos, rasgo)
+            if valor is not None and str(valor) not in valores:
+                valores.append(str(valor))
+        return tuple(valores)
+
     def interpretar(self, simbolos: list[Simbolo]) -> Interpretacion:
         try:
             rasgos = self._cuerpo(simbolos, 0)
-        except ConflictoDeUnificacionError:
-            return self._rechazo(REGLA_CONFLICTO)
+        except ConflictoDeUnificacionError as conflicto:
+            return self._rechazo(REGLA_CONFLICTO, conflicto.rasgo, self._valores(simbolos, conflicto.rasgo))
 
         entidades = Entidades(carrera=rasgos.carrera, anio=rasgos.anio, tramite=rasgos.tramite)
         if rasgos.tramite is not None:
@@ -148,11 +163,13 @@ class GramaticaIntencionesService:
         return 0.5 + 0.5 * cobertura
 
     @staticmethod
-    def _rechazo(regla: str) -> Interpretacion:
+    def _rechazo(regla: str, rasgo: str | None = None, opciones: tuple[str, ...] = ()) -> Interpretacion:
         return Interpretacion(
             intencion=INTENCION_FUERA_DE_DOMINIO,
             entidades=Entidades(),
             confianza=0.0,
             aceptada=False,
             regla=regla,
+            rasgo_conflicto=rasgo,
+            opciones=opciones,
         )
