@@ -6,12 +6,13 @@ from src.domain.conversacion.interpretacion import INTENCION_FUERA_DE_DOMINIO, I
 from src.domain.conversacion.respuesta import Respuesta
 
 _UMBRAL_POR_DEFECTO = 0.6
+INTENCION_ACLARACION = "aclaracion"
 
 
-def _enumerar(items: list[str]) -> str:
+def _enumerar(items: list[str], conjuncion: str = "y") -> str:
     if len(items) <= 1:
         return "".join(items)
-    return ", ".join(items[:-1]) + " y " + items[-1]
+    return ", ".join(items[:-1]) + f" {conjuncion} " + items[-1]
 
 
 def _minuscula_inicial(texto: str) -> str:
@@ -38,6 +39,7 @@ class RespuestasChatService:
         self.intenciones: dict[str, object] = como_dict(config.get("intenciones"))
         self.derivacion: dict[str, object] = como_dict(config.get("derivacion"))
         self.fuera_de_dominio: dict[str, object] = como_dict(config.get("fuera_de_dominio"))
+        self.aclaracion: dict[str, object] = como_dict(config.get("aclaracion"))
         self.email: str = str(brand.get("contactEmail", ""))
         self.carreras: dict[str, dict[str, object]] = {}
         for carrera_obj in cast(list[object], carreras_data.get("carreras", [])):
@@ -72,6 +74,29 @@ class RespuestasChatService:
             confianza=confianza,
         )
 
+    def _nombre_corto(self, slug: str) -> str:
+        """Título sin el prefijo común a todas las carreras ("Tecnicatura Superior en ")."""
+        titulos = [str(c.get("title", "")) for c in self.carreras.values()]
+        prefijo = os.path.commonprefix(titulos)
+        prefijo = prefijo[: prefijo.rfind(" ") + 1]
+        return str(self.carreras.get(slug, {}).get("title", slug)).removeprefix(prefijo)
+
+    def _opcion(self, rasgo: str, valor: str) -> str:
+        if rasgo == "carrera":
+            return self._nombre_corto(valor)
+        if rasgo == "anio":
+            return f"{valor}.° año"
+        return str(como_dict(self.intenciones.get(valor)).get("etiqueta", valor.replace("_", " ")))
+
+    def _aclarar(self, interpretacion: Interpretacion) -> Respuesta | None:
+        """Ante un conflicto de entidades, pregunta cuál de los valores quiso decir."""
+        rasgo = interpretacion.rasgo_conflicto
+        if rasgo is None or not interpretacion.opciones:
+            return None
+        variables = self._variables(None)
+        variables["opciones"] = _enumerar([self._opcion(rasgo, v) for v in interpretacion.opciones], "o")
+        return self._armar(como_dict(self.aclaracion.get(rasgo)), "", INTENCION_ACLARACION, 0.0, variables)
+
     def _derivar(self, intencion: str, confianza: float) -> Respuesta:
         respuesta = self._armar(self.derivacion, "", intencion, confianza, self._variables(None))
         return respuesta or Respuesta(texto=self.email, intencion=intencion, fuentes=[], confianza=confianza)
@@ -87,7 +112,9 @@ class RespuestasChatService:
 
     def responder(self, interpretacion: Interpretacion) -> Respuesta:
         if not interpretacion.aceptada:
-            respuesta = self._armar(self.fuera_de_dominio, "", INTENCION_FUERA_DE_DOMINIO, 0.0, self._variables(None))
+            respuesta = self._aclarar(interpretacion) or self._armar(
+                self.fuera_de_dominio, "", INTENCION_FUERA_DE_DOMINIO, 0.0, self._variables(None)
+            )
             return respuesta or self._derivar(INTENCION_FUERA_DE_DOMINIO, 0.0)
 
         intencion, confianza = interpretacion.intencion, interpretacion.confianza
