@@ -373,7 +373,38 @@ admision:
   - text: Fotocopia de DNI vigente
   - text: Analítico del secundario
   - text: Planilla de inscripción (archivo pendiente de publicación)
-  - text: SIU-Guaraní (enlace y fecha pendientes de confirmación)
+  - text: Link para la preinscripción en SIU-Guaraní
+    url: https://preinscripciones.guarani.abc.gob.ar/
+  preinscripcion:
+    link: https://preinscripciones.guarani.abc.gob.ar/
+    pasos:
+    - Si no tenés usuario, creá uno primero en el sistema SIU-Guaraní.
+    - Ingresar al link y completar los datos el día indicado para cada carrera.
+    - Esperar el correo electrónico para presentar la documentación.
+    aviso: La pre-inscripción no es la vacante. El proceso termina cuando Secretaría
+      los cita en el Instituto.
+    fechas:
+    - fecha: 2/12
+      hora: 9 hs.
+      carreras:
+      - Tecnicatura Superior en Administración de Recursos Humanos
+    - fecha: 3/12
+      hora: 9 hs.
+      carreras:
+      - Tecnicatura Superior en Hotelería
+    - fecha: 4/12
+      hora: 9 hs.
+      carreras:
+      - Tecnicatura Superior en Turismo
+      - Tecnicatura Superior en Logística
+    - fecha: 11/12
+      hora: 9 hs.
+      carreras:
+      - Tecnicatura Superior en Higiene y Seguridad en el Trabajo
+    - fecha: 16/12
+      hora: 9 hs.
+      carreras:
+      - Tecnicatura Superior en Ciencia de Datos e Inteligencia Artificial
   cifras:
   - title: 6 tecnicaturas
     text: Oferta vigente
