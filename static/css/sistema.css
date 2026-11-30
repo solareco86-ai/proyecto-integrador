@@ -737,6 +737,64 @@ a { color: inherit; text-decoration: none; }
 .pasos--tres { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 860px) { .pasos--tres { grid-template-columns: 1fr; } }
 
+/* Cronograma de preinscripción: antes vivía apretado en la columna lateral
+   (.requisitos), reutilizando el checklist de documentación. Acá es una
+   sección de ancho completo propia, con tarjetas por fecha. auto-fit evita
+   fijar la cantidad de columnas a un número exacto de fechas. */
+.cronograma__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e4);
+  margin-bottom: var(--e5);
+}
+.cronograma {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--e4);
+}
+.cronograma__item {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  background: var(--papel-alto);
+  box-shadow: var(--sombra-sutil);
+  padding: var(--e4);
+}
+.cronograma__fecha {
+  font-family: var(--lectura);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cronograma__hora {
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+  margin: var(--e1) 0 var(--e3);
+}
+.cronograma__carreras {
+  list-style: none;
+  margin: 0;
+  padding: var(--e3) 0 0;
+  border-top: 1px solid var(--linea);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--tinta-media);
+}
+.cronograma__carreras li + li { margin-top: var(--e2); }
+.cronograma__aviso {
+  margin-top: var(--e5);
+  font-size: 0.88rem;
+  color: var(--tinta-media);
+  max-width: 68ch;
+}
+
 .pie__descripcion {
   margin: var(--e4) 0 0;
   font-size: 0.88rem;
