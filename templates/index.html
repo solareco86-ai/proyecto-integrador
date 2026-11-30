@@ -67,7 +67,7 @@
                     {% endif %}
                     <ul class="requisitos">
                         {% for requisito in admision.requisitos %}
-                        <li>{% if requisito.url %}<a href="{{ requisito.url }}" target="_blank" rel="noopener noreferrer">{{ requisito.text }}</a>{% else %}{{ requisito.text }}{% endif %}</li>
+                        <li>{% if requisito.url %}<a class="requisitos__enlace" href="{{ requisito.url }}" target="_blank" rel="noopener noreferrer">{{ requisito.text }}</a>{% else %}{{ requisito.text }}{% endif %}</li>
                         {% endfor %}
                     </ul>
                     {% if admision.preinscripcion %}
