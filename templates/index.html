@@ -67,9 +67,23 @@
                     {% endif %}
                     <ul class="requisitos">
                         {% for requisito in admision.requisitos %}
-                        <li>{{ requisito.text }}</li>
+                        <li>{% if requisito.url %}<a href="{{ requisito.url }}" target="_blank" rel="noopener noreferrer">{{ requisito.text }}</a>{% else %}{{ requisito.text }}{% endif %}</li>
                         {% endfor %}
                     </ul>
+                    {% if admision.preinscripcion %}
+                    <p class="contador__cab">Pre-inscripción por SIU-Guaraní</p>
+                    <ol class="requisitos">
+                        {% for paso in admision.preinscripcion.pasos %}
+                        <li>{{ paso }}</li>
+                        {% endfor %}
+                    </ol>
+                    <ul class="requisitos">
+                        {% for fecha in admision.preinscripcion.fechas %}
+                        <li><strong>{{ fecha.fecha }} · {{ fecha.hora }}</strong> {{ fecha.carreras | join(' y ') }}</li>
+                        {% endfor %}
+                    </ul>
+                    <p>{{ admision.preinscripcion.aviso }}</p>
+                    {% endif %}
                 </div>
             </div>
         </aside>
