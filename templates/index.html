@@ -67,9 +67,17 @@
                     {% endif %}
                     <ul class="requisitos">
                         {% for requisito in admision.requisitos %}
-                        <li>{{ requisito.text }}</li>
+                        <li>{% if requisito.url %}<a class="requisitos__enlace" href="{{ requisito.url }}" target="_blank" rel="noopener noreferrer">{{ requisito.text }}</a>{% else %}{{ requisito.text }}{% endif %}</li>
                         {% endfor %}
                     </ul>
+                    {% if admision.preinscripcion %}
+                    <p class="contador__cab">Pre-inscripción por SIU-Guaraní</p>
+                    <ol class="requisitos">
+                        {% for paso in admision.preinscripcion.pasos %}
+                        <li>{{ paso }}</li>
+                        {% endfor %}
+                    </ol>
+                    {% endif %}
                 </div>
             </div>
         </aside>
@@ -88,6 +96,34 @@
         </div>
         {% endfor %}
     </dl>
+</section>
+{% endif %}
+
+{# ============ CRONOGRAMA DE PREINSCRIPCIÓN ============
+   Mismo dato que antes vivía en el bloque lateral (admision.preinscripcion),
+   ahora en una sección de ancho completo: las fechas dejan de competir por
+   espacio con el checklist de requisitos. Los pasos del procedimiento siguen
+   arriba, junto a los requisitos, porque ahí funcionan bien como checklist. #}
+{% if admision and admision.preinscripcion %}
+<section class="seccion marco" aria-labelledby="titulo-cronograma">
+    <div class="cronograma__cab">
+        <h2 class="titular" id="titulo-cronograma">Cronograma de preinscripción 2027</h2>
+        <a class="boton boton--solido" href="{{ admision.preinscripcion.link }}" target="_blank" rel="noopener noreferrer">Preinscribirme en SIU-Guaraní</a>
+    </div>
+    <ul class="cronograma">
+        {% for fecha in admision.preinscripcion.fechas %}
+        <li class="cronograma__item">
+            <p class="cronograma__fecha">{{ fecha.fecha }}</p>
+            <p class="cronograma__hora">{{ fecha.hora }}</p>
+            <ul class="cronograma__carreras">
+                {% for carrera in fecha.carreras %}
+                <li>{{ carrera }}</li>
+                {% endfor %}
+            </ul>
+        </li>
+        {% endfor %}
+    </ul>
+    <p class="cronograma__aviso">{{ admision.preinscripcion.aviso }}</p>
 </section>
 {% endif %}
 

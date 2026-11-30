@@ -115,9 +115,13 @@ class ProfileModel(BaseModel):
 
 
 class RequisitoIngresoModel(BaseModel):
-    """Un ítem de la documentación exigida para el legajo de ingreso."""
+    """Un ítem de la documentación exigida para el legajo de ingreso.
+
+    `url` es opcional: si está presente, el ítem se publica como enlace.
+    """
 
     text: str
+    url: str | None = None
 
 
 class PasoIngresoModel(BaseModel):
@@ -138,6 +142,23 @@ class CierreInscripcionModel(BaseModel):
     fecha_texto: str
 
 
+class FechaPreinscripcionModel(BaseModel):
+    """Día de pre-inscripción por SIU-Guaraní y las carreras que lo usan."""
+
+    fecha: str
+    hora: str
+    carreras: list[str]
+
+
+class PreinscripcionModel(BaseModel):
+    """Circuito de pre-inscripción en línea (SIU-Guaraní) publicado por Secretaría."""
+
+    link: str
+    pasos: list[str]
+    aviso: str
+    fechas: list[FechaPreinscripcionModel]
+
+
 class AdmisionModel(BaseModel):
     """Bloque de estado de admisión que encabeza la portada."""
 
@@ -147,6 +168,7 @@ class AdmisionModel(BaseModel):
     cierre: CierreInscripcionModel | None = None
     requisitos_titulo: str
     requisitos: list[RequisitoIngresoModel]
+    preinscripcion: PreinscripcionModel | None = None
     cifras: list[BenefitModel]
     pasos_eyebrow: str
     pasos: list[PasoIngresoModel]
@@ -483,4 +505,3 @@ class CarreraModel(BaseModel):
 
 class CarrerasContainerModel(BaseModel):
     carreras: list[CarreraModel]
-

@@ -99,3 +99,18 @@ async def test_portada_usa_el_sistema_institucional() -> None:
     # las páginas todavía sin migrar.
     assert 'id="top" class="capa-institucional"' in html
     assert 'class="app-shell app-shell--home' not in html
+
+
+@pytest.mark.asyncio
+async def test_portada_publica_enlace_y_calendario_de_preinscripcion() -> None:
+    """El enlace de SIU-Guaraní y el calendario por carrera salen de `data/`."""
+    html = await _home_html()
+    contenido = DataService(data_dir=config.DATA_DIR).get_contenido()
+    admision = contenido.content.admision
+    assert admision is not None and admision.preinscripcion is not None
+    enlace = admision.preinscripcion.link
+    assert f'href="{enlace}"' in html
+    for fecha in admision.preinscripcion.fechas:
+        assert fecha.fecha in html
+        for carrera in fecha.carreras:
+            assert carrera in html
