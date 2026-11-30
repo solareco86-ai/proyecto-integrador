@@ -1,0 +1,199 @@
+# Set de evaluación para el Eje 1.4 (#133) — Parcial 1 NLP
+# Al menos 25 frases reales con variedad de redacción, abreviaturas, modismos y casos fuera de dominio.
+
+frases:
+  - id: 1
+    frase: "¿Qué carreras tienen?"
+    intencion_esperada: "consulta_carreras"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 2
+    frase: "q carreras ofrecen a la noche"
+    intencion_esperada: "consulta_carreras"
+    entidades_esperadas: ["horarios"]
+    carrera_esperada: null
+    tipo: "abreviatura"
+
+  - id: 3
+    frase: "Info de ciencia de datos"
+    intencion_esperada: "info_carrera"
+    entidades_esperadas: ["carrera"]
+    carrera_esperada: "ciencia-de-datos-ia"
+    tipo: "abreviatura"
+
+  - id: 4
+    frase: "kiero saber de logistica"
+    intencion_esperada: "info_carrera"
+    entidades_esperadas: ["carrera"]
+    carrera_esperada: "logistica"
+    tipo: "modismo_error"
+
+  - id: 5
+    frase: "de que se trata higiene y seguridad"
+    intencion_esperada: "info_carrera"
+    entidades_esperadas: ["carrera"]
+    carrera_esperada: "higiene-y-seguridad"
+    tipo: "estandar"
+
+  - id: 6
+    frase: "contame sobre rrhh"
+    intencion_esperada: "info_carrera"
+    entidades_esperadas: ["carrera"]
+    carrera_esperada: "recursos-humanos"
+    tipo: "sigla"
+
+  - id: 7
+    frase: "quiero inscribirme en turismo"
+    intencion_esperada: "inscripcion"
+    entidades_esperadas: ["tramites", "carrera"]
+    carrera_esperada: "turismo"
+    tipo: "estandar"
+
+  - id: 8
+    frase: "como me anoto para hoteleria?"
+    intencion_esperada: "inscripcion"
+    entidades_esperadas: ["tramites", "carrera"]
+    carrera_esperada: "hoteleria"
+    tipo: "modismo"
+
+  - id: 9
+    frase: "q requisitos necesito para anotarme"
+    intencion_esperada: "inscripcion"
+    entidades_esperadas: ["tramites"]
+    carrera_esperada: null
+    tipo: "abreviatura"
+
+  - id: 10
+    frase: "a q hora se cursa?"
+    intencion_esperada: "horarios"
+    entidades_esperadas: ["horarios"]
+    carrera_esperada: null
+    tipo: "abreviatura"
+
+  - id: 11
+    frase: "se cursa de noche o a la tarde?"
+    intencion_esperada: "horarios"
+    entidades_esperadas: ["horarios"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 12
+    frase: "donde queda el instituto"
+    intencion_esperada: "ubicacion"
+    entidades_esperadas: ["ubicacion"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 13
+    frase: "como llego a la sede de el talar"
+    intencion_esperada: "ubicacion"
+    entidades_esperadas: ["ubicacion"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 14
+    frase: "cual es el mail de secretaria"
+    intencion_esperada: "contacto"
+    entidades_esperadas: ["contacto"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 15
+    frase: "tienen whatsapp para hablar?"
+    intencion_esperada: "contacto"
+    entidades_esperadas: ["contacto"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 16
+    frase: "es presencial o virtual la cursada?"
+    intencion_esperada: "modalidad"
+    entidades_esperadas: ["modalidad"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 17
+    frase: "cuanto dura la tecnicatura"
+    intencion_esperada: "duracion"
+    entidades_esperadas: ["duracion"]
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 18
+    frase: "cuanto sale la cuota por mes?"
+    intencion_esperada: "gratuidad"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "estandar"
+
+  - id: 19
+    frase: "es gratis o hay q pagar matricula?"
+    intencion_esperada: "gratuidad"
+    entidades_esperadas: ["tramites"]
+    carrera_esperada: null
+    tipo: "abreviatura"
+
+  - id: 20
+    frase: "hola buen dia"
+    intencion_esperada: "saludo"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "saludo"
+
+  - id: 21
+    frase: "buenas tardes, necesito info"
+    intencion_esperada: "saludo"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "saludo"
+
+  - id: 22
+    frase: "cuales son las correlatividades de primer año"
+    intencion_esperada: "correlatividades"
+    entidades_esperadas: ["correlatividades"]
+    carrera_esperada: null
+    tipo: "derivacion_secretaria"
+
+  - id: 23
+    frase: "cuando son las mesas de examen?"
+    intencion_esperada: "mesas_de_examen"
+    entidades_esperadas: ["mesas_de_examen"]
+    carrera_esperada: null
+    tipo: "derivacion_secretaria"
+
+  - id: 24
+    frase: "hay becas disponibles?"
+    intencion_esperada: "becas"
+    entidades_esperadas: ["becas"]
+    carrera_esperada: null
+    tipo: "derivacion_secretaria"
+
+  - id: 25
+    frase: "como esta el clima hoy en tigre"
+    intencion_esperada: "fallback"
+    entidades_esperadas: ["ubicacion"]
+    carrera_esperada: null
+    tipo: "fuera_de_dominio"
+
+  - id: 26
+    frase: "quiero pedir una pizza"
+    intencion_esperada: "fallback"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "fuera_de_dominio"
+
+  - id: 27
+    frase: "pasame el partido de boca"
+    intencion_esperada: "fallback"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "fuera_de_dominio"
+
+  - id: 28
+    frase: "xq no me deja entrar al campus"
+    intencion_esperada: "fallback"
+    entidades_esperadas: []
+    carrera_esperada: null
+    tipo: "abreviatura_fuera_alcance"
