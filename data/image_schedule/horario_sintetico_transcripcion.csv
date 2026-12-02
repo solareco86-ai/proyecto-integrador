@@ -1,0 +1,17 @@
+fila,columna,id_comision,id_sesion,materia,carrera,cantidad_estudiantes,dia,hora_inicio,hora_fin,requerimientos
+1,1,CIMG001,SIMG001,Datos,Ciencia de Datos e Inteligencia Artificial,24,Lunes,18:00,19:00,
+1,2,CIMG002,SIMG002,Python,Ciencia de Datos e Inteligencia Artificial,24,Lunes,19:00,20:00,
+1,3,CIMG003,SIMG003,Libre,Ciencia de Datos e Inteligencia Artificial,24,Lunes,20:00,21:00,
+1,4,CIMG004,SIMG004,IA,Ciencia de Datos e Inteligencia Artificial,24,Lunes,21:00,22:00,
+2,1,CIMG005,SIMG005,RRHH,Recursos Humanos,18,Martes,18:00,19:00,
+2,2,CIMG006,SIMG006,Datos,Ciencia de Datos e Inteligencia Artificial,24,Martes,19:00,20:00,
+2,3,CIMG007,SIMG007,Laboratorio,Ciencia de Datos e Inteligencia Artificial,20,Martes,20:00,21:00,laboratorio_computacion
+2,4,CIMG008,SIMG008,Libre,Recursos Humanos,18,Martes,21:00,22:00,
+3,1,CIMG009,SIMG009,IA,Ciencia de Datos e Inteligencia Artificial,24,Miércoles,18:00,19:00,
+3,2,CIMG010,SIMG010,Libre,Recursos Humanos,18,Miércoles,19:00,20:00,
+3,3,CIMG011,SIMG011,Python,Ciencia de Datos e Inteligencia Artificial,24,Miércoles,20:00,21:00,
+3,4,CIMG012,SIMG012,Datos,Ciencia de Datos e Inteligencia Artificial,24,Miércoles,21:00,22:00,
+4,1,CIMG013,SIMG013,Laboratorio,Ciencia de Datos e Inteligencia Artificial,20,Jueves,18:00,19:00,laboratorio_computacion
+4,2,CIMG014,SIMG014,IA,Ciencia de Datos e Inteligencia Artificial,24,Jueves,19:00,20:00,
+4,3,CIMG015,SIMG015,RRHH,Recursos Humanos,18,Jueves,20:00,21:00,
+4,4,CIMG016,SIMG016,Libre,Recursos Humanos,18,Jueves,21:00,22:00,
