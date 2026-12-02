@@ -151,51 +151,71 @@ def _validate_comision_row(
     hora_inicio = _parse_time(row, "hora_inicio", row_number, row_issues)
     hora_fin = _parse_time(row, "hora_fin", row_number, row_issues)
 
-    for field in values:
-        _check_required_text(row, field, row_number, row_issues)
-    _check_allowed_day(values["dia"], row_number, row_issues, schedule_rules)
-    if hora_inicio is not None and hora_fin is not None and hora_inicio >= hora_fin:
-        row_issues.append(
-            ValidationIssue(row_number, "hora_fin", "invalid_interval", "La hora de fin debe ser posterior a la hora de inicio.")
-        )
-    if hora_inicio is not None and hora_inicio < schedule_rules.hora_inicio_minima:
-        row_issues.append(
-            ValidationIssue(
-                row_number,
-                "hora_inicio",
-                "outside_schedule",
-                "La hora de inicio está fuera del turno configurado.",
-            )
-        )
-    if hora_fin is not None and hora_fin > schedule_rules.hora_fin_maxima:
-        row_issues.append(
-            ValidationIssue(
-                row_number,
-                "hora_fin",
-                "outside_schedule",
-                "La hora de fin está fuera del turno configurado.",
-            )
-        )
-    if values["id_sesion"] and values["id_sesion"] in seen_session_ids:
-        row_issues.append(
-            ValidationIssue(row_number, "id_sesion", "duplicate", "El identificador de la sesión está repetido.")
-        )
+    _validate_comision_text_fields(row, values, row_number, row_issues, schedule_rules)
+    _validate_comision_schedule(hora_inicio, hora_fin, row_number, row_issues, schedule_rules)
+    _check_duplicate_session(values["id_sesion"], row_number, seen_session_ids, row_issues)
     if row_issues or hora_inicio is None or hora_fin is None:
         return None, row_issues
 
-    return (
-        Comision(
-            id_comision=values["id_comision"],
-            id_sesion=values["id_sesion"],
-            materia=values["materia"],
-            carrera=values["carrera"],
-            cantidad_estudiantes=cantidad,
-            dia=values["dia"],
-            hora_inicio=hora_inicio,
-            hora_fin=hora_fin,
-            requerimientos=_split_equipment(_value(row, "requerimientos")),
-        ),
-        [],
+    return _build_comision(row, values, cantidad, hora_inicio, hora_fin), []
+
+
+def _validate_comision_text_fields(
+    row: Mapping[str, str | None],
+    values: dict[str, str],
+    row_number: int,
+    issues: list[ValidationIssue],
+    schedule_rules: ScheduleRules,
+) -> None:
+    for field in values:
+        _check_required_text(row, field, row_number, issues)
+    _check_allowed_day(values["dia"], row_number, issues, schedule_rules)
+
+
+def _validate_comision_schedule(
+    hora_inicio: time | None,
+    hora_fin: time | None,
+    row_number: int,
+    issues: list[ValidationIssue],
+    schedule_rules: ScheduleRules,
+) -> None:
+    if hora_inicio is not None and hora_fin is not None and hora_inicio >= hora_fin:
+        issues.append(
+            ValidationIssue(row_number, "hora_fin", "invalid_interval", "La hora de fin debe ser posterior a la hora de inicio.")
+        )
+    if hora_inicio is not None and hora_inicio < schedule_rules.hora_inicio_minima:
+        issues.append(ValidationIssue(row_number, "hora_inicio", "outside_schedule", "La hora de inicio está fuera del turno configurado."))
+    if hora_fin is not None and hora_fin > schedule_rules.hora_fin_maxima:
+        issues.append(ValidationIssue(row_number, "hora_fin", "outside_schedule", "La hora de fin está fuera del turno configurado."))
+
+
+def _check_duplicate_session(
+    session_id: str,
+    row_number: int,
+    seen_session_ids: set[str],
+    issues: list[ValidationIssue],
+) -> None:
+    if session_id and session_id in seen_session_ids:
+        issues.append(ValidationIssue(row_number, "id_sesion", "duplicate", "El identificador de la sesión está repetido."))
+
+
+def _build_comision(
+    row: Mapping[str, str | None],
+    values: dict[str, str],
+    cantidad: int,
+    hora_inicio: time,
+    hora_fin: time,
+) -> Comision:
+    return Comision(
+        id_comision=values["id_comision"],
+        id_sesion=values["id_sesion"],
+        materia=values["materia"],
+        carrera=values["carrera"],
+        cantidad_estudiantes=cantidad,
+        dia=values["dia"],
+        hora_inicio=hora_inicio,
+        hora_fin=hora_fin,
+        requerimientos=_split_equipment(_value(row, "requerimientos")),
     )
 
 
