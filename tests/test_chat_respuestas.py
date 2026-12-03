@@ -80,12 +80,13 @@ def test_sin_archivos_de_datos_igual_deriva_sin_inventar(tmp_path: Path) -> None
     assert vacio.responder(aceptada("horarios")).texto == ""
 
 
-def test_marcador_desconocido_no_rompe_la_plantilla(tmp_path: Path) -> None:
+def test_plantilla_con_variable_sin_dato_no_se_usa(tmp_path: Path) -> None:
     (tmp_path / "chat").mkdir()
     (tmp_path / "chat" / "intenciones.yaml").write_text(
-        "intenciones:\n  saludo:\n    reply: 'Hola {desconocido}'\n", encoding="utf-8"
+        "derivacion:\n  reply: 'Consultá en Secretaría'\nintenciones:\n  saludo:\n    reply: 'Hola {desconocido}'\n",
+        encoding="utf-8",
     )
-    assert RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("saludo")).texto == "Hola {desconocido}"
+    assert RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("saludo")).texto == "Consultá en Secretaría"
 
 
 def test_caso_de_uso_sin_servicios_semanticos_usa_respuesta_simulada() -> None:
@@ -242,3 +243,25 @@ async def test_endpoint_diferencia_entre_dos_carreras_pide_aclaracion() -> None:
     data = await consultar("diferencia entre turismo y hotelería")
     assert data["intent"] == "aclaracion"
     assert "Turismo o Hotelería" in data["reply"]
+
+
+# --- Errores conocidos de la aprobación de #164 ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("interpretacion", "fragmento"),
+    [
+        (aceptada("inscripcion", anio=1), "título secundario completo"),
+        (aceptada("horarios", carrera="logistica", anio=1), "Logística se cursa en turno vespertino"),
+        (aceptada("costos", anio=2), "100% gratuitas"),
+    ],
+)
+def test_mencionar_un_anio_no_anula_la_respuesta(
+    interpretacion: Interpretacion, fragmento: str, servicio: RespuestasChatService
+) -> None:
+    assert fragmento in servicio.responder(interpretacion).texto
+
+
+def test_plan_por_anio_sigue_derivando(servicio: RespuestasChatService) -> None:
+    respuesta = servicio.responder(aceptada("plan_estudios", carrera="turismo", anio=1))
+    assert "Secretaría" in respuesta.texto
