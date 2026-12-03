@@ -253,8 +253,14 @@ def get_catalogo_carreras_json_ld() -> list[dict[str, Any]]:
 
 
 def get_chat_widget_textos() -> ChatWidgetModel:
-    """Textos del widget conversacional, leídos de data/config/chat_widget.yaml."""
-    return data_service.get_chat_widget()
+    """Textos del widget conversacional, leídos de data/config/chat_widget.yaml.
+
+    CHAT_WIDGET_MOTOR_REAL desactiva el modo mock solo en el entorno que la define.
+    """
+    textos = data_service.get_chat_widget()
+    if not config.CHAT_WIDGET_MOTOR_REAL:
+        return textos
+    return textos.model_copy(update={"api": textos.api.model_copy(update={"mock": False})})
 
 
 def get_chat_widget_contacto() -> ChatWidgetContacto:

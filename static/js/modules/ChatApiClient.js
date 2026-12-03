@@ -14,6 +14,7 @@
  * @typedef {Object} ChatApiConfig
  * @property {string} baseUrl - Prefijo de las rutas del contrato (por ejemplo `/api/v1/chat`).
  * @property {boolean} mock - Si es true, no se llama al backend y se simulan las respuestas.
+ * @property {boolean} [vozDisponible] - Si el backend acepta notas de voz (`/audio`).
  * @property {number} timeoutTextoMs - Tiempo máximo de espera de una consulta escrita.
  * @property {number} timeoutAudioMs - Tiempo máximo de espera de una nota de voz.
  */
