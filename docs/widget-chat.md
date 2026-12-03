@@ -51,6 +51,10 @@ Mientras ese motor no exista, el widget funciona en **modo mock**: no llama al s
 
 **WhatsApp:** el enlace de contacto se controla con las variables de entorno `WHATSAPP_ENABLED`, `WHATSAPP_PHONE` y `WHATSAPP_MESSAGE` (ver `src/infrastructure/settings/config.py`). Mientras el número institucional siga en trámite, `WHATSAPP_ENABLED` queda en `False` y el chat ofrece el correo de Secretaría.
 
+### Motor real solo en dev
+
+Con `CHAT_WIDGET_MOTOR_REAL=true` en el `.env` del entorno, el widget consulta `/api/v1/chat` aunque `api.mock` sea `true`. Producción no define la variable y sigue en modo mock. Con el motor real el micrófono queda oculto mientras `api.vozDisponible` sea `false`.
+
 ## Ocultar el widget en una página
 
 Sobrescribir el bloque vacío en la plantilla de esa página:

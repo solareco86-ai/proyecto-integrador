@@ -75,7 +75,9 @@ export class ChatWidget {
         this.duracionGrabada = 0;
 
         // Sin MediaRecorder, sin micrófono o con la Permissions-Policy bloqueándolo, solo hay chat de texto.
-        this.microfono.hidden = !grabacionDisponible();
+        // Con el motor real, además, el backend tiene que aceptar audio.
+        const motorAceptaVoz = config.api.mock || config.api.vozDisponible === true;
+        this.microfono.hidden = !motorAceptaVoz || !grabacionDisponible();
         this.conversacion.mensajes.forEach((mensaje) => this.mensajes.append(this.#crearBurbuja(mensaje)));
         this.#enlazarEventos();
     }

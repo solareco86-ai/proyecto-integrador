@@ -52,6 +52,7 @@ class ChatWidgetApiModel(BaseModel):
 
     baseUrl: str
     mock: bool
+    vozDisponible: bool = False
     timeoutTextoMs: int = Field(gt=0)
     timeoutAudioMs: int = Field(gt=0)
 

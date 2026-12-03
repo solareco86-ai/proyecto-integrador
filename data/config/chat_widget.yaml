@@ -41,6 +41,8 @@ audio:
 api:
   baseUrl: "/api/v1/chat"
   mock: true
+  # Con el motor real el micrófono se oculta hasta que exista el endpoint de audio (Eje 2).
+  vozDisponible: false
   timeoutTextoMs: 15000
   timeoutAudioMs: 45000
 

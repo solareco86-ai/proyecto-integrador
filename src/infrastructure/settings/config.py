@@ -153,3 +153,5 @@ GIT_COMMIT_SHA = _get_git_commit_sha()
 
 # Widget conversacional del sitio (Eje 1)
 CHAT_MAX_MESSAGE_LENGTH = int(os.getenv('CHAT_MAX_MESSAGE_LENGTH', '1000'))
+# Si es true, el widget consulta el motor real aunque los datos indiquen modo mock (entorno dev).
+CHAT_WIDGET_MOTOR_REAL = os.getenv("CHAT_WIDGET_MOTOR_REAL", "false").lower() in ("true", "1", "yes")
