@@ -209,3 +209,26 @@ marcador_anio:
   - año
   - ano
   - anio
+
+# Formas débiles: palabras que también se usan fuera del instituto ("precio del
+# dólar", "ingresos brutos", "mis datos personales"). Solo sostienen una
+# intención si el resto de la consulta no trae palabras de contenido sin
+# reconocer. Se escriben ya normalizadas: "precio" y "costo" llegan como
+# "arancel" por abreviaturas.yaml.
+formas_debiles:
+  - arancel
+  - aranceles
+  - pago
+  - pagar
+  - ingreso
+  - ingresos
+  - ingresar
+  - datos
+  - hora
+  - horas
+  - noche
+  - final
+  - finales
+  - examen
+  - examenes
+  - papeles

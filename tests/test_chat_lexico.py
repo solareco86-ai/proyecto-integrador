@@ -139,3 +139,20 @@ def test_forma_unica_se_reconoce(
 ) -> None:
     simbolos = lexico.etiquetar(morphology.analyze(consulta).tokens)
     assert (categoria, valor) in {(s.categoria, s.valor) for s in simbolos}
+
+
+@pytest.mark.parametrize(
+    ("consulta", "texto", "debil"),
+    [
+        ("precio del dolar", "arancel", True),
+        ("ingresos brutos", "ingresos", True),
+        ("mis datos personales", "datos", True),
+        ("ciencia de datos", "ciencia de datos", False),
+        ("quiero inscribirme", "inscribirme", False),
+    ],
+)
+def test_formas_debiles_se_marcan(
+    consulta: str, texto: str, debil: bool, morphology: TextMorphologyService, lexico: LexicoInstitucionalService
+) -> None:
+    simbolo = next(s for s in lexico.etiquetar(morphology.analyze(consulta).tokens) if s.texto == texto)
+    assert simbolo.debil is debil

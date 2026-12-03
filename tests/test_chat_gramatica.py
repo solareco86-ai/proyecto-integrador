@@ -4,6 +4,7 @@ from src.application.services.gramatica_intenciones_service import (
     REGLA_CARRERA,
     REGLA_CONFLICTO,
     REGLA_SALUDO,
+    REGLA_SIN_CONTEXTO,
     REGLA_SIN_NUCLEO,
     REGLA_TRAMITE,
     GramaticaIntencionesService,
@@ -98,6 +99,9 @@ def test_reglas_aplicadas(morphology: TextMorphologyService, lexico: LexicoInsti
         ("horarios de logistica y de turismo", REGLA_CONFLICTO),
         ("inscripcion y becas", REGLA_CONFLICTO),
         ("materias de primer año y de segundo año", REGLA_CONFLICTO),
+        ("precio del dolar", REGLA_SIN_CONTEXTO),
+        ("ingresos brutos", REGLA_SIN_CONTEXTO),
+        ("mis datos personales", REGLA_SIN_CONTEXTO),
     ],
 )
 def test_frases_rechazadas(
@@ -117,3 +121,20 @@ def test_confianza_baja_con_palabras_no_reconocidas(
     ruidosa = interpretar("horarios logistica perro gato auto", morphology, lexico)
     assert limpia.confianza == 0.9
     assert 0.0 < ruidosa.confianza < limpia.confianza
+
+
+@pytest.mark.parametrize(
+    ("texto", "intencion"),
+    [
+        ("precio?", "costos"),
+        ("cual es el precio de hotelería", "costos"),
+        ("hasta qué hora es?", "horarios"),
+        ("la carrera de datos", "info_carrera"),
+    ],
+)
+def test_forma_debil_con_contexto_se_acepta(
+    texto: str, intencion: str, morphology: TextMorphologyService, lexico: LexicoInstitucionalService
+) -> None:
+    resultado = interpretar(texto, morphology, lexico)
+    assert resultado.aceptada
+    assert resultado.intencion == intencion

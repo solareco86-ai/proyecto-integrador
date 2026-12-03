@@ -30,6 +30,8 @@ class LexicoInstitucionalService:
         self.frases: dict[tuple[str, ...], tuple[str, str]] = {}
         self.raices: dict[str, tuple[str, str]] = {}
         self.carreras_validas: set[str] = set()
+        self.frases_debiles: set[tuple[str, ...]] = set()
+        self.raices_debiles: set[str] = set()
         self._cargar()
 
     @property
@@ -74,6 +76,11 @@ class LexicoInstitucionalService:
             self._registrar_lista(formas, CATEGORIA_ORDINAL, numero)
         self._registrar_lista(lexico.get("marcador_anio"), CATEGORIA_MARCA_ANIO, "anio")
         self._registrar_lista(lexico.get("pedidos"), CATEGORIA_PEDIDO, "pedido")
+        for forma in como_lista(lexico.get("formas_debiles")):
+            palabras = tuple(self.morphology_service.normalize(forma).split())
+            self.frases_debiles.add(palabras)
+            if len(palabras) == 1:
+                self.raices_debiles.add(self.morphology_service.nlp_gateway.lemmatize_or_stem(palabras[0]))
 
     def etiquetar(self, tokens: list[Token]) -> list[Simbolo]:
         """Convierte los tokens en símbolos léxicos, priorizando la expresión más larga.
@@ -90,7 +97,8 @@ class LexicoInstitucionalService:
                 frase = tuple(palabras[i : i + n])
                 if frase in self.frases:
                     categoria, valor = self.frases[frase]
-                    simbolos.append(Simbolo(categoria=categoria, valor=valor, texto=" ".join(frase)))
+                    debil = frase in self.frases_debiles
+                    simbolos.append(Simbolo(categoria=categoria, valor=valor, texto=" ".join(frase), debil=debil))
                     i += n
                     reconocido = True
                     break
@@ -99,7 +107,8 @@ class LexicoInstitucionalService:
             token = tokens[i]
             if token.lema in self.raices and not token.es_stopword:
                 categoria, valor = self.raices[token.lema]
-                simbolos.append(Simbolo(categoria=categoria, valor=valor, texto=token.texto_limpio))
+                debil = token.lema in self.raices_debiles
+                simbolos.append(Simbolo(categoria=categoria, valor=valor, texto=token.texto_limpio, debil=debil))
             elif not token.es_stopword:
                 simbolos.append(Simbolo(categoria=CATEGORIA_RUIDO, valor="", texto=token.texto_limpio))
             i += 1
