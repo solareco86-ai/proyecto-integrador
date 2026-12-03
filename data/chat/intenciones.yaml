@@ -16,6 +16,7 @@
 #   {resolucion}, {materias_destacadas}  -> de data/content/carreras.yaml
 #   {lista_carreras}                     -> títulos de data/content/carreras.yaml
 #   {email}                              -> contactEmail de data/config/brand.yaml
+#   {modalidad_comun}                    -> la modalidad, si todas las carreras comparten una
 # Los textos generales replican las respuestas oficiales publicadas en
 # data/content/home_sections.yaml (preguntas frecuentes e ingreso); un test
 # verifica que los datos clave sigan coincidiendo con la home.
@@ -92,6 +93,19 @@ intenciones:
     etiqueta: la sede
     reply: "La sede está ubicada en Maestra Celina Voena 1750, El Talar, Tigre. Cuenta con acceso rápido desde Panamericana y múltiples líneas de colectivos."
     sources: ["/"]
+
+  modalidad:
+    etiqueta: la modalidad
+    reply: "Todas las tecnicaturas del ISFT N° 199 se cursan en modalidad {modalidad_comun}."
+    sources: ["/carreras"]
+    reply_carrera: "La {title} es de modalidad {modalidad}."
+    sources_carrera: ["/carreras/{slug}"]
+
+  contacto:
+    etiqueta: el contacto
+    # El teléfono y el WhatsApp de Secretaría no están publicados (AGENTS.md §7.5).
+    reply: "Podés escribir a Secretaría a {email} o dejar tu consulta en el formulario de contacto del sitio. El teléfono y el WhatsApp de Secretaría todavía no están publicados."
+    sources: ["/contact"]
 
   costos:
     etiqueta: los costos

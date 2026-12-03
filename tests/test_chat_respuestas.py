@@ -265,3 +265,37 @@ def test_mencionar_un_anio_no_anula_la_respuesta(
 def test_plan_por_anio_sigue_derivando(servicio: RespuestasChatService) -> None:
     respuesta = servicio.responder(aceptada("plan_estudios", carrera="turismo", anio=1))
     assert "Secretaría" in respuesta.texto
+
+
+@pytest.mark.parametrize(
+    ("interpretacion", "esperado"),
+    [
+        (aceptada("modalidad"), "se cursan en modalidad presencial"),
+        (
+            aceptada("modalidad", carrera="logistica"),
+            "La Tecnicatura Superior en Logística es de modalidad presencial.",
+        ),
+        (aceptada("contacto"), "isft199@abc.gob.ar"),
+        (aceptada("contacto"), "WhatsApp de Secretaría todavía no están publicados"),
+    ],
+)
+def test_modalidad_y_contacto_responden_con_datos(
+    interpretacion: Interpretacion, esperado: str, servicio: RespuestasChatService
+) -> None:
+    assert esperado in servicio.responder(interpretacion).texto
+
+
+def test_modalidad_comun_falta_si_las_carreras_difieren(tmp_path: Path) -> None:
+    (tmp_path / "chat").mkdir()
+    (tmp_path / "content").mkdir()
+    (tmp_path / "chat" / "intenciones.yaml").write_text(
+        "derivacion:\n  reply: 'Consultá en Secretaría'\n"
+        "intenciones:\n  modalidad:\n    reply: 'Todas en {modalidad_comun}'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "content" / "carreras.yaml").write_text(
+        "carreras:\n- {slug: a, modalidad: Presencial}\n- {slug: b, modalidad: Virtual}\n", encoding="utf-8"
+    )
+    assert (
+        RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("modalidad")).texto == "Consultá en Secretaría"
+    )

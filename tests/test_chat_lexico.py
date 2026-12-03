@@ -82,7 +82,7 @@ CORPUS: list[tuple[str, set[str], str | None]] = [
     ("que necesito para anotarme", {"inscripcion"}, None),
     ("me puedo anotar si debo materias del secundario", {"inscripcion"}, None),
     ("como me inscribo en datos", {"inscripcion"}, "ciencia-de-datos-ia"),
-    ("la carrera de ia es a distancia?", set(), "ciencia-de-datos-ia"),
+    ("la carrera de ia es a distancia?", {"modalidad"}, "ciencia-de-datos-ia"),
     ("que titulo me dan en higiene y seguridad", set(), "higiene-y-seguridad"),
     ("cuando empiezan las clases", {"inicio_clases"}, None),
     ("hay cupo para turismo?", {"cupos"}, "turismo"),
@@ -123,7 +123,8 @@ FORMAS_UNICAS: list[tuple[str, str, str]] = [
     ("hay que pagar algo?", CATEGORIA_TRAMITE, "costos"),
     ("info de logística", CATEGORIA_PEDIDO, "pedido"),
     ("título de turismo", CATEGORIA_NUCLEO, "carrera"),
-    ("modalidad de rrhh", CATEGORIA_NUCLEO, "carrera"),
+    ("modalidad de rrhh", CATEGORIA_TRAMITE, "modalidad"),
+    ("cual es el telefono", CATEGORIA_TRAMITE, "contacto"),
     ("anotar en hotelería", CATEGORIA_TRAMITE, "inscripcion"),
     ("hasta qué hora es?", CATEGORIA_TRAMITE, "horarios"),
 ]

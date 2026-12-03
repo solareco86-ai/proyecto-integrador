@@ -55,6 +55,9 @@ class RespuestasChatService:
             email=self.email,
             lista_carreras=_enumerar([str(c.get("title", "")) for c in self.carreras.values()]),
         )
+        modalidades = {str(c.get("modalidad", "")).lower() for c in self.carreras.values()}
+        if len(modalidades) == 1 and "" not in modalidades:
+            variables["modalidad_comun"] = modalidades.pop()
         if carrera is not None:
             for campo in ("title", "slug", "duracion", "titulo_otorgado", "resolucion"):
                 variables[campo] = str(carrera.get(campo, ""))
