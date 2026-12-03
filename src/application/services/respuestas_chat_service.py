@@ -37,6 +37,8 @@ class RespuestasChatService:
         config = leer_yaml(os.path.join(self.data_dir, "chat", "intenciones.yaml"))
         brand = leer_yaml(os.path.join(self.data_dir, "config", "brand.yaml"))
         carreras_data = leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
+        home = leer_yaml(os.path.join(self.data_dir, "content", "home_sections.yaml"))
+        self.preinscripcion: dict[str, object] = como_dict(como_dict(home.get("admision")).get("preinscripcion"))
 
         self.umbral: float = float(config.get("umbral_confianza", _UMBRAL_POR_DEFECTO))
         self.intenciones: dict[str, object] = como_dict(config.get("intenciones"))
@@ -50,6 +52,14 @@ class RespuestasChatService:
             if carrera.get("slug"):
                 self.carreras[str(carrera["slug"])] = carrera
 
+    def _fecha_preinscripcion(self, titulo: str) -> dict[str, object]:
+        """La fecha de preinscripción que la home publica para esa carrera, o un mapa vacío."""
+        for fecha_obj in cast(list[object], self.preinscripcion.get("fechas") or []):
+            fecha = como_dict(fecha_obj)
+            if titulo in como_lista(fecha.get("carreras")):
+                return fecha
+        return {}
+
     def _variables(self, carrera: dict[str, object] | None) -> _Variables:
         variables = _Variables(
             email=self.email,
@@ -58,12 +68,19 @@ class RespuestasChatService:
         modalidades = {str(c.get("modalidad", "")).lower() for c in self.carreras.values()}
         if len(modalidades) == 1 and "" not in modalidades:
             variables["modalidad_comun"] = modalidades.pop()
+        for clave, campo in (("preinscripcion_link", "link"), ("preinscripcion_aviso", "aviso")):
+            if self.preinscripcion.get(campo):
+                variables[clave] = str(self.preinscripcion[campo])
         if carrera is not None:
             for campo in ("title", "slug", "duracion", "titulo_otorgado", "resolucion"):
                 variables[campo] = str(carrera.get(campo, ""))
             variables["modalidad"] = _minuscula_inicial(str(carrera.get("modalidad", "")))
             variables["turno"] = _minuscula_inicial(str(carrera.get("turno", "")))
             variables["materias_destacadas"] = _enumerar(como_lista(carrera.get("materias_destacadas")))
+            fecha = self._fecha_preinscripcion(str(carrera.get("title", "")))
+            if fecha:
+                variables["preinscripcion_fecha"] = str(fecha.get("fecha", ""))
+                variables["preinscripcion_hora"] = str(fecha.get("hora", "")).rstrip(".")
         return variables
 
     def _armar(

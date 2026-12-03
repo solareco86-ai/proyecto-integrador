@@ -111,7 +111,7 @@ async def test_endpoint_devuelve_intencion_real_y_no_el_mock() -> None:
     data = await consultar("kiero anotarme en logistica")
     assert data["intent"] == "inscripcion"
     assert "Tecnicatura Superior en Logística" in data["reply"]
-    assert data["sources"] == ["/carreras/logistica", "/contact"]
+    assert data["sources"] == ["/carreras/logistica", "https://preinscripciones.guarani.abc.gob.ar/"]
 
 
 @pytest.mark.asyncio
@@ -299,3 +299,33 @@ def test_modalidad_comun_falta_si_las_carreras_difieren(tmp_path: Path) -> None:
     assert (
         RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("modalidad")).texto == "Consultá en Secretaría"
     )
+
+
+def test_inscripcion_menciona_la_preinscripcion_en_siu_guarani(servicio: RespuestasChatService) -> None:
+    with open("data/content/home_sections.yaml", encoding="utf-8") as f:
+        preinscripcion = yaml.safe_load(f)["admision"]["preinscripcion"]
+    texto = servicio.responder(aceptada("inscripcion")).texto
+    assert "SIU-Guaraní" in texto
+    assert preinscripcion["link"] in texto
+    assert preinscripcion["aviso"] in texto
+
+
+def test_inscripcion_por_carrera_usa_su_fecha_de_preinscripcion(servicio: RespuestasChatService) -> None:
+    texto = servicio.responder(aceptada("inscripcion", carrera="hoteleria")).texto
+    assert "para esta carrera es el 3/12 a las 9 hs" in texto
+
+
+def test_carrera_sin_fecha_publicada_usa_la_respuesta_general(tmp_path: Path) -> None:
+    (tmp_path / "chat").mkdir()
+    (tmp_path / "content").mkdir()
+    (tmp_path / "chat" / "intenciones.yaml").write_text(
+        "intenciones:\n  inscripcion:\n    reply: 'General {preinscripcion_link}'\n"
+        "    reply_carrera: 'El {preinscripcion_fecha}'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "content" / "carreras.yaml").write_text("carreras:\n- {slug: a, title: A}\n", encoding="utf-8")
+    (tmp_path / "content" / "home_sections.yaml").write_text(
+        "admision:\n  preinscripcion:\n    link: https://siu\n    fechas: []\n", encoding="utf-8"
+    )
+    servicio = RespuestasChatService(data_dir=str(tmp_path))
+    assert servicio.responder(aceptada("inscripcion", carrera="a")).texto == "General https://siu"

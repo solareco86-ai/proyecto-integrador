@@ -17,6 +17,11 @@
 #   {lista_carreras}                     -> títulos de data/content/carreras.yaml
 #   {email}                              -> contactEmail de data/config/brand.yaml
 #   {modalidad_comun}                    -> la modalidad, si todas las carreras comparten una
+#   {preinscripcion_link}, {preinscripcion_aviso}
+#                                        -> "admision.preinscripcion" de home_sections.yaml
+#   {preinscripcion_fecha}, {preinscripcion_hora}
+#                                        -> fecha de la carrera en esa lista, si figura
+#   {opciones}                           -> solo en "aclaracion": valores en conflicto
 # Los textos generales replican las respuestas oficiales publicadas en
 # data/content/home_sections.yaml (preguntas frecuentes e ingreso); un test
 # verifica que los datos clave sigan coincidiendo con la home.
@@ -84,10 +89,10 @@ intenciones:
   inscripcion:
     etiqueta: la inscripción
     # Requisitos y legajo: AGENTS.md §7.4 y "admision" de data/content/home_sections.yaml.
-    reply: "Para inscribirte necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
-    sources: ["/", "/contact"]
-    reply_carrera: "Para inscribirte en la {title} necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
-    sources_carrera: ["/carreras/{slug}", "/contact"]
+    reply: "Para inscribirte necesitás título secundario completo o constancia de título en trámite. Primero hacé la preinscripción en SIU-Guaraní: {preinscripcion_link} (si no tenés usuario, creá uno en el sistema). {preinscripcion_aviso} El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación)."
+    sources: ["/", "{preinscripcion_link}"]
+    reply_carrera: "Para inscribirte en la {title} necesitás título secundario completo o constancia de título en trámite. La preinscripción en SIU-Guaraní para esta carrera es el {preinscripcion_fecha} a las {preinscripcion_hora}: {preinscripcion_link} (si no tenés usuario, creá uno en el sistema). {preinscripcion_aviso} El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación)."
+    sources_carrera: ["/carreras/{slug}", "{preinscripcion_link}"]
 
   sedes:
     etiqueta: la sede
