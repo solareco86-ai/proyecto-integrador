@@ -77,20 +77,20 @@ class TextMorphologyService:
         """
         Fase de normalización:
         1. Minúsculas
-        2. Expansión de abreviaturas/modismos
-        3. Remoción de tildes
-        4. Limpieza de puntuación repetida o símbolos innecesarios
+        2. Limpieza de puntuación repetida o símbolos innecesarios
+        3. Expansión de abreviaturas/modismos (ya sin signos pegados: "rrhh?" -> "rrhh")
+        4. Remoción de tildes
         """
         if not text:
             return ""
         # 1. Minúsculas
         clean = text.lower().strip()
-        # 2. Abreviaturas y modismos
-        clean = self.expand_abbreviations(clean)
-        # 3. Remover tildes
-        clean = self.strip_accents(clean)
-        # 4. Limpieza de signos de puntuación dejando palabras y espacios
+        # 2. Limpieza de signos de puntuación dejando palabras y espacios
         clean = re.sub(r"[^\w\sñ]", " ", clean, flags=re.UNICODE)
+        # 3. Abreviaturas y modismos
+        clean = self.expand_abbreviations(clean)
+        # 4. Remover tildes
+        clean = self.strip_accents(clean)
         clean = re.sub(r"\s+", " ", clean).strip()
         return clean
 
