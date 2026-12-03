@@ -329,3 +329,22 @@ def test_carrera_sin_fecha_publicada_usa_la_respuesta_general(tmp_path: Path) ->
     )
     servicio = RespuestasChatService(data_dir=str(tmp_path))
     assert servicio.responder(aceptada("inscripcion", carrera="a")).texto == "General https://siu"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("consulta", "intencion"),
+    [
+        ("quiero inscribirme a primer año", "inscripcion"),
+        ("precio del dolar", INTENCION_FUERA_DE_DOMINIO),
+        ("ingresos brutos", INTENCION_FUERA_DE_DOMINIO),
+        ("mis datos personales", INTENCION_FUERA_DE_DOMINIO),
+        ("¿es virtual?", "modalidad"),
+        ("cual es el telefono", "contacto"),
+        ("tienen mail?", "contacto"),
+    ],
+)
+async def test_endpoint_errores_conocidos_de_la_aprobacion(consulta: str, intencion: str) -> None:
+    data = await consultar(consulta)
+    assert data["intent"] == intencion
+    assert "No tengo ese dato confirmado" not in data["reply"]
