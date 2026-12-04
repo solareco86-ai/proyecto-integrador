@@ -1,4 +1,5 @@
 import os
+import re
 from typing import cast
 
 from src.application.services.datos_yaml import como_dict, como_lista, leer_yaml
@@ -7,6 +8,8 @@ from src.domain.conversacion.respuesta import Respuesta
 
 _UMBRAL_POR_DEFECTO = 0.6
 INTENCION_ACLARACION = "aclaracion"
+# Una variable que quedó sin dato al completar la plantilla: "{preinscripcion_fecha}".
+_MARCADOR_SIN_DATO = re.compile(r"\{[a-z_]+\}")
 
 
 def _enumerar(items: list[str], conjuncion: str = "y") -> str:
@@ -34,6 +37,8 @@ class RespuestasChatService:
         config = leer_yaml(os.path.join(self.data_dir, "chat", "intenciones.yaml"))
         brand = leer_yaml(os.path.join(self.data_dir, "config", "brand.yaml"))
         carreras_data = leer_yaml(os.path.join(self.data_dir, "content", "carreras.yaml"))
+        home = leer_yaml(os.path.join(self.data_dir, "content", "home_sections.yaml"))
+        self.preinscripcion: dict[str, object] = como_dict(como_dict(home.get("admision")).get("preinscripcion"))
 
         self.umbral: float = float(config.get("umbral_confianza", _UMBRAL_POR_DEFECTO))
         self.intenciones: dict[str, object] = como_dict(config.get("intenciones"))
@@ -47,17 +52,35 @@ class RespuestasChatService:
             if carrera.get("slug"):
                 self.carreras[str(carrera["slug"])] = carrera
 
+    def _fecha_preinscripcion(self, titulo: str) -> dict[str, object]:
+        """La fecha de preinscripción que la home publica para esa carrera, o un mapa vacío."""
+        for fecha_obj in cast(list[object], self.preinscripcion.get("fechas") or []):
+            fecha = como_dict(fecha_obj)
+            if titulo in como_lista(fecha.get("carreras")):
+                return fecha
+        return {}
+
     def _variables(self, carrera: dict[str, object] | None) -> _Variables:
         variables = _Variables(
             email=self.email,
             lista_carreras=_enumerar([str(c.get("title", "")) for c in self.carreras.values()]),
         )
+        modalidades = {str(c.get("modalidad", "")).lower() for c in self.carreras.values()}
+        if len(modalidades) == 1 and "" not in modalidades:
+            variables["modalidad_comun"] = modalidades.pop()
+        for clave, campo in (("preinscripcion_link", "link"), ("preinscripcion_aviso", "aviso")):
+            if self.preinscripcion.get(campo):
+                variables[clave] = str(self.preinscripcion[campo])
         if carrera is not None:
             for campo in ("title", "slug", "duracion", "titulo_otorgado", "resolucion"):
                 variables[campo] = str(carrera.get(campo, ""))
             variables["modalidad"] = _minuscula_inicial(str(carrera.get("modalidad", "")))
             variables["turno"] = _minuscula_inicial(str(carrera.get("turno", "")))
             variables["materias_destacadas"] = _enumerar(como_lista(carrera.get("materias_destacadas")))
+            fecha = self._fecha_preinscripcion(str(carrera.get("title", "")))
+            if fecha:
+                variables["preinscripcion_fecha"] = str(fecha.get("fecha", ""))
+                variables["preinscripcion_hora"] = str(fecha.get("hora", "")).rstrip(".")
         return variables
 
     def _armar(
@@ -66,13 +89,13 @@ class RespuestasChatService:
         texto = plantilla.get(f"reply{sufijo}")
         if texto is None:
             return None
-        fuentes = como_lista(plantilla.get(f"sources{sufijo}", plantilla.get("sources")))
-        return Respuesta(
-            texto=str(texto).format_map(variables),
-            intencion=intencion,
-            fuentes=[fuente.format_map(variables) for fuente in fuentes],
-            confianza=confianza,
-        )
+        fuentes = [
+            f.format_map(variables) for f in como_lista(plantilla.get(f"sources{sufijo}", plantilla.get("sources")))
+        ]
+        completo = str(texto).format_map(variables)
+        if any(_MARCADOR_SIN_DATO.search(t) for t in [completo, *fuentes]):
+            return None  # Falta un dato: no se responde con un hueco ni se inventa.
+        return Respuesta(texto=completo, intencion=intencion, fuentes=fuentes, confianza=confianza)
 
     def _nombre_corto(self, slug: str) -> str:
         """Título sin el prefijo común a todas las carreras ("Tecnicatura Superior en ")."""
@@ -102,13 +125,25 @@ class RespuestasChatService:
         return respuesta or Respuesta(texto=self.email, intencion=intencion, fuentes=[], confianza=confianza)
 
     @staticmethod
-    def _sufijo(interpretacion: Interpretacion, carrera: dict[str, object] | None) -> str:
-        """Elige la plantilla según la entidad más específica detectada."""
+    def _sufijos(
+        interpretacion: Interpretacion, carrera: dict[str, object] | None, plantilla: dict[str, object]
+    ) -> list[str]:
+        """Plantillas a probar, de la más específica a la general.
+
+        El año solo cambia la respuesta donde la intención tiene reply_anio. Si
+        marca deriva_con_anio (el sitio no publica ese dato por año), no hay
+        plantilla que probar y se deriva.
+        """
+        sufijos: list[str] = []
         if interpretacion.entidades.anio is not None:
-            return "_anio"
+            if "reply_anio" in plantilla:
+                sufijos.append("_anio")
+            elif plantilla.get("deriva_con_anio"):
+                return []
         if carrera is not None:
-            return "_carrera"
-        return ""
+            sufijos.append("_carrera")
+        sufijos.append("")
+        return sufijos
 
     def responder(self, interpretacion: Interpretacion) -> Respuesta:
         if not interpretacion.aceptada:
@@ -122,12 +157,10 @@ class RespuestasChatService:
             return self._derivar(intencion, confianza)
 
         carrera = self.carreras.get(interpretacion.entidades.carrera or "")
-        sufijo = self._sufijo(interpretacion, carrera)
         plantilla = como_dict(self.intenciones[intencion])
         variables = self._variables(carrera)
-        respuesta = self._armar(plantilla, sufijo, intencion, confianza, variables)
-        if respuesta is None and sufijo == "_carrera":
-            # El dato general vale para todas las carreras (p. ej. la sede).
-            respuesta = self._armar(plantilla, "", intencion, confianza, variables)
-        # Sin plantilla para el año pedido: el sitio no publica ese dato -> se deriva.
-        return respuesta or self._derivar(intencion, confianza)
+        for sufijo in self._sufijos(interpretacion, carrera, plantilla):
+            respuesta = self._armar(plantilla, sufijo, intencion, confianza, variables)
+            if respuesta is not None:
+                return respuesta
+        return self._derivar(intencion, confianza)

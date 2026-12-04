@@ -80,12 +80,13 @@ def test_sin_archivos_de_datos_igual_deriva_sin_inventar(tmp_path: Path) -> None
     assert vacio.responder(aceptada("horarios")).texto == ""
 
 
-def test_marcador_desconocido_no_rompe_la_plantilla(tmp_path: Path) -> None:
+def test_plantilla_con_variable_sin_dato_no_se_usa(tmp_path: Path) -> None:
     (tmp_path / "chat").mkdir()
     (tmp_path / "chat" / "intenciones.yaml").write_text(
-        "intenciones:\n  saludo:\n    reply: 'Hola {desconocido}'\n", encoding="utf-8"
+        "derivacion:\n  reply: 'Consultá en Secretaría'\nintenciones:\n  saludo:\n    reply: 'Hola {desconocido}'\n",
+        encoding="utf-8",
     )
-    assert RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("saludo")).texto == "Hola {desconocido}"
+    assert RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("saludo")).texto == "Consultá en Secretaría"
 
 
 def test_caso_de_uso_sin_servicios_semanticos_usa_respuesta_simulada() -> None:
@@ -110,7 +111,7 @@ async def test_endpoint_devuelve_intencion_real_y_no_el_mock() -> None:
     data = await consultar("kiero anotarme en logistica")
     assert data["intent"] == "inscripcion"
     assert "Tecnicatura Superior en Logística" in data["reply"]
-    assert data["sources"] == ["/carreras/logistica", "/contact"]
+    assert data["sources"] == ["/carreras/logistica", "https://preinscripciones.guarani.abc.gob.ar/"]
 
 
 @pytest.mark.asyncio
@@ -242,3 +243,108 @@ async def test_endpoint_diferencia_entre_dos_carreras_pide_aclaracion() -> None:
     data = await consultar("diferencia entre turismo y hotelería")
     assert data["intent"] == "aclaracion"
     assert "Turismo o Hotelería" in data["reply"]
+
+
+# --- Errores conocidos de la aprobación de #164 ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("interpretacion", "fragmento"),
+    [
+        (aceptada("inscripcion", anio=1), "título secundario completo"),
+        (aceptada("horarios", carrera="logistica", anio=1), "Logística se cursa en turno vespertino"),
+        (aceptada("costos", anio=2), "100% gratuitas"),
+    ],
+)
+def test_mencionar_un_anio_no_anula_la_respuesta(
+    interpretacion: Interpretacion, fragmento: str, servicio: RespuestasChatService
+) -> None:
+    assert fragmento in servicio.responder(interpretacion).texto
+
+
+def test_plan_por_anio_sigue_derivando(servicio: RespuestasChatService) -> None:
+    respuesta = servicio.responder(aceptada("plan_estudios", carrera="turismo", anio=1))
+    assert "Secretaría" in respuesta.texto
+
+
+@pytest.mark.parametrize(
+    ("interpretacion", "esperado"),
+    [
+        (aceptada("modalidad"), "se cursan en modalidad presencial"),
+        (
+            aceptada("modalidad", carrera="logistica"),
+            "La Tecnicatura Superior en Logística es de modalidad presencial.",
+        ),
+        (aceptada("contacto"), "isft199@abc.gob.ar"),
+        (aceptada("contacto"), "WhatsApp de Secretaría todavía no están publicados"),
+    ],
+)
+def test_modalidad_y_contacto_responden_con_datos(
+    interpretacion: Interpretacion, esperado: str, servicio: RespuestasChatService
+) -> None:
+    assert esperado in servicio.responder(interpretacion).texto
+
+
+def test_modalidad_comun_falta_si_las_carreras_difieren(tmp_path: Path) -> None:
+    (tmp_path / "chat").mkdir()
+    (tmp_path / "content").mkdir()
+    (tmp_path / "chat" / "intenciones.yaml").write_text(
+        "derivacion:\n  reply: 'Consultá en Secretaría'\n"
+        "intenciones:\n  modalidad:\n    reply: 'Todas en {modalidad_comun}'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "content" / "carreras.yaml").write_text(
+        "carreras:\n- {slug: a, modalidad: Presencial}\n- {slug: b, modalidad: Virtual}\n", encoding="utf-8"
+    )
+    assert (
+        RespuestasChatService(data_dir=str(tmp_path)).responder(aceptada("modalidad")).texto == "Consultá en Secretaría"
+    )
+
+
+def test_inscripcion_menciona_la_preinscripcion_en_siu_guarani(servicio: RespuestasChatService) -> None:
+    with open("data/content/home_sections.yaml", encoding="utf-8") as f:
+        preinscripcion = yaml.safe_load(f)["admision"]["preinscripcion"]
+    texto = servicio.responder(aceptada("inscripcion")).texto
+    assert "SIU-Guaraní" in texto
+    assert preinscripcion["link"] in texto
+    assert preinscripcion["aviso"] in texto
+
+
+def test_inscripcion_por_carrera_usa_su_fecha_de_preinscripcion(servicio: RespuestasChatService) -> None:
+    texto = servicio.responder(aceptada("inscripcion", carrera="hoteleria")).texto
+    assert "para esta carrera es el 3/12 a las 9 hs" in texto
+
+
+def test_carrera_sin_fecha_publicada_usa_la_respuesta_general(tmp_path: Path) -> None:
+    (tmp_path / "chat").mkdir()
+    (tmp_path / "content").mkdir()
+    (tmp_path / "chat" / "intenciones.yaml").write_text(
+        "intenciones:\n  inscripcion:\n    reply: 'General {preinscripcion_link}'\n"
+        "    reply_carrera: 'El {preinscripcion_fecha}'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "content" / "carreras.yaml").write_text("carreras:\n- {slug: a, title: A}\n", encoding="utf-8")
+    (tmp_path / "content" / "home_sections.yaml").write_text(
+        "admision:\n  preinscripcion:\n    link: https://siu\n    fechas: []\n", encoding="utf-8"
+    )
+    servicio = RespuestasChatService(data_dir=str(tmp_path))
+    assert servicio.responder(aceptada("inscripcion", carrera="a")).texto == "General https://siu"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("consulta", "intencion"),
+    [
+        ("quiero inscribirme a primer año", "inscripcion"),
+        ("precio del dolar", INTENCION_FUERA_DE_DOMINIO),
+        ("ingresos brutos", INTENCION_FUERA_DE_DOMINIO),
+        ("mis datos personales", INTENCION_FUERA_DE_DOMINIO),
+        ("¿es virtual?", "modalidad"),
+        ("cual es el telefono", "contacto"),
+        ("tienen mail?", "contacto"),
+    ],
+)
+async def test_endpoint_errores_conocidos_de_la_aprobacion(consulta: str, intencion: str) -> None:
+    data = await consultar(consulta)
+    assert data["intent"] == intencion
+    assert "No tengo ese dato confirmado" not in data["reply"]

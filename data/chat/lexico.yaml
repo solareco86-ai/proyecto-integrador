@@ -47,6 +47,7 @@ pedidos:
   - donde
   - instituto
   - isft
+  - secretaria
 
 # Núcleo nominal genérico ("carrera", "tecnicatura"): indica que se habla de
 # la oferta académica sin pedir un trámite concreto.
@@ -60,10 +61,6 @@ nucleo_carrera:
   - titulo
   - titulos
   - validez
-  - modalidad
-  - a distancia
-  - virtual
-  - presencial
 
 tramites:
   inscripcion:
@@ -123,6 +120,27 @@ tramites:
     - como llego
     - como llegar
     - el talar
+  modalidad:
+    - modalidad
+    - a distancia
+    - virtual
+    - presencial
+    - online
+  contacto:
+    - contacto
+    - contactar
+    - contactarme
+    - comunicarme
+    - comunicarse
+    - telefono
+    - celular
+    - whatsapp
+    - wsp
+    - wpp
+    - mail
+    - email
+    - correo
+    - correo electronico
   costos:
     - cuanto sale
     - cuanto cuesta
@@ -209,3 +227,26 @@ marcador_anio:
   - año
   - ano
   - anio
+
+# Formas débiles: palabras que también se usan fuera del instituto ("precio del
+# dólar", "ingresos brutos", "mis datos personales"). Solo sostienen una
+# intención si el resto de la consulta no trae palabras de contenido sin
+# reconocer. Se escriben ya normalizadas: "precio" y "costo" llegan como
+# "arancel" por abreviaturas.yaml.
+formas_debiles:
+  - arancel
+  - aranceles
+  - pago
+  - pagar
+  - ingreso
+  - ingresos
+  - ingresar
+  - datos
+  - hora
+  - horas
+  - noche
+  - final
+  - finales
+  - examen
+  - examenes
+  - papeles

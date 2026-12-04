@@ -63,6 +63,8 @@ anio(N)         --> [marca_anio], [ord(N)].     % "año 1"
 `unificar/3` combina las estructuras de rasgos `{tramite, carrera, anio}` y **falla** si un mismo rasgo
 recibe dos valores distintos. `resolver/3` decide la intención:
 
+0. Todas las pistas (`tramite`, `carrera`, `nucleo`) vienen de formas débiles de `lexico.yaml` y la consulta
+   trae palabras sin reconocer → consulta rechazada (`sin_contexto`): "precio del dolar" no pregunta por costos.
 1. Hay `tramite(T)` → intención `T` (regla `consulta_tramite`, confianza base 0,90).
 2. Hay `carrera(C)` o `nucleo` → `info_carrera` (regla `consulta_carrera`, 0,85).
 3. Solo `saludo` → `saludo` (0,95).
@@ -110,10 +112,28 @@ sitio no publica el plan por año. Entonces el motor **deriva a Secretaría** en
 | **materias de primer año y de segundo año** | rechazada: dos años → "¿Sobre qué año de cursada querés saber: 1.° año o 2.° año?" | conflicto_entidades |
 | **primer año** | rechazada: sin trámite ni carrera → fuera de dominio | sin_nucleo |
 | **me gusta el futbol** | rechazada: fuera de dominio | sin_nucleo |
+| **precio del dolar** · **ingresos brutos** · **mis datos personales** | rechazada: solo formas débiles + palabras sin reconocer | sin_contexto |
 
 Una consulta rechazada por `conflicto_entidades` no se trata como fuera de dominio: la gramática informa el
 rasgo en disputa y sus valores (`Interpretacion.rasgo_conflicto` y `opciones`), y la respuesta pregunta cuál
-quiso decir con la plantilla `aclaracion` de `intenciones.yaml`. Solo `sin_nucleo` responde "no pude entender".
+quiso decir con la plantilla `aclaracion` de `intenciones.yaml`. Solo `sin_nucleo` y `sin_contexto` responden
+"no pude entender".
+
+### Cómo se elige la plantilla
+
+El motor prueba `reply_anio` → `reply_carrera` → `reply` y usa la primera que puede completar con datos. Una
+plantilla con una variable sin dato (por ejemplo, `{preinscripcion_fecha}` para una carrera que la home no
+lista) no se usa. Mencionar el año ya no anula una respuesta: "quiero inscribirme a primer año" responde los
+requisitos. Solo `plan_estudios` marca `deriva_con_anio`, porque el sitio no publica las materias por año.
+
+| Consulta | Resultado |
+| --- | --- |
+| quiero inscribirme a primer año | `inscripcion`: requisitos, preinscripción en SIU-Guaraní y legajo |
+| quiero inscribirme en hotelería | `inscripcion`: la misma respuesta con la fecha de preinscripción de esa carrera (3/12, 9 hs) |
+| horarios de primer año de logistica | `horarios`: turno de la carrera |
+| materias de primer año de turismo | `plan_estudios`: deriva a Secretaría |
+| ¿es virtual? | `modalidad`: todas las carreras son presenciales |
+| cual es el telefono · tienen mail? | `contacto`: el mail de Secretaría; teléfono y WhatsApp aún no publicados |
 
 Las intenciones `correlatividades`, `mesas_examen`, `becas`, `cupos` e `inicio_clases` no tienen datos publicados
 en `data/`, por lo que siempre derivan a Secretaría (AGENTS.md §7.5).

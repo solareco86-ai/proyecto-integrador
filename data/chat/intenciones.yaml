@@ -1,18 +1,26 @@
 # Intenciones del motor conversacional y sus respuestas — Eje 1.3.
 #
-# Cada intención puede definir hasta tres plantillas, que se eligen según las
-# entidades detectadas en la consulta:
+# Cada intención puede definir hasta tres plantillas. El motor prueba de la más
+# específica a la general y usa la primera que pueda completar con datos:
 #   reply_anio    -> la consulta menciona un año de cursada
 #   reply_carrera -> la consulta menciona una carrera
 #   reply         -> consulta general
-# Si la plantilla que corresponde no existe, el motor deriva a Secretaría en
-# lugar de inventar información (AGENTS.md §7.5).
+# Mencionar un año no anula la respuesta: sin reply_anio se usa la de la
+# carrera o la general. Solo "deriva_con_anio: true" deriva a Secretaría,
+# para un dato que el sitio no publica por año.
+# Una plantilla con una variable que no tiene dato no se usa: si ninguna se
+# puede completar, el motor deriva en lugar de inventar (AGENTS.md §7.5).
 #
 # Variables disponibles:
 #   {title}, {slug}, {duracion}, {modalidad}, {turno}, {titulo_otorgado},
 #   {resolucion}, {materias_destacadas}  -> de data/content/carreras.yaml
 #   {lista_carreras}                     -> títulos de data/content/carreras.yaml
 #   {email}                              -> contactEmail de data/config/brand.yaml
+#   {modalidad_comun}                    -> la modalidad, si todas las carreras comparten una
+#   {preinscripcion_link}, {preinscripcion_aviso}
+#                                        -> "admision.preinscripcion" de home_sections.yaml
+#   {preinscripcion_fecha}, {preinscripcion_hora}
+#                                        -> fecha de la carrera en esa lista, si figura
 #   {opciones}                           -> solo en "aclaracion": valores en conflicto
 # Los textos generales replican las respuestas oficiales publicadas en
 # data/content/home_sections.yaml (preguntas frecuentes e ingreso); un test
@@ -61,7 +69,8 @@ intenciones:
     sources: ["/carreras"]
     reply_carrera: "Algunas materias destacadas de la {title} son: {materias_destacadas}."
     sources_carrera: ["/carreras/{slug}"]
-    # Sin reply_anio: el sitio no publica el plan desglosado por año -> deriva.
+    # El sitio no publica el plan desglosado por año: con un año, deriva.
+    deriva_con_anio: true
 
   duracion:
     etiqueta: la duración
@@ -80,15 +89,28 @@ intenciones:
   inscripcion:
     etiqueta: la inscripción
     # Requisitos y legajo: AGENTS.md §7.4 y "admision" de data/content/home_sections.yaml.
-    reply: "Para inscribirte necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
-    sources: ["/", "/contact"]
-    reply_carrera: "Para inscribirte en la {title} necesitás título secundario completo o constancia de título en trámite. El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación). Podés empezar completando el formulario de consulta del sitio."
-    sources_carrera: ["/carreras/{slug}", "/contact"]
+    reply: "Para inscribirte necesitás título secundario completo o constancia de título en trámite. Primero hacé la preinscripción en SIU-Guaraní: {preinscripcion_link} (si no tenés usuario, creá uno en el sistema). {preinscripcion_aviso} El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación)."
+    sources: ["/", "{preinscripcion_link}"]
+    reply_carrera: "Para inscribirte en la {title} necesitás título secundario completo o constancia de título en trámite. La preinscripción en SIU-Guaraní para esta carrera es el {preinscripcion_fecha} a las {preinscripcion_hora}: {preinscripcion_link} (si no tenés usuario, creá uno en el sistema). {preinscripcion_aviso} El legajo se presenta en Secretaría con fotocopia de DNI vigente, analítico del secundario, partida de nacimiento, 2 fotos 4x4 y certificado de aptitud psicofísica. La planilla de inscripción todavía no está en el sitio (archivo pendiente de publicación)."
+    sources_carrera: ["/carreras/{slug}", "{preinscripcion_link}"]
 
   sedes:
     etiqueta: la sede
     reply: "La sede está ubicada en Maestra Celina Voena 1750, El Talar, Tigre. Cuenta con acceso rápido desde Panamericana y múltiples líneas de colectivos."
     sources: ["/"]
+
+  modalidad:
+    etiqueta: la modalidad
+    reply: "Todas las tecnicaturas del ISFT N° 199 se cursan en modalidad {modalidad_comun}."
+    sources: ["/carreras"]
+    reply_carrera: "La {title} es de modalidad {modalidad}."
+    sources_carrera: ["/carreras/{slug}"]
+
+  contacto:
+    etiqueta: el contacto
+    # El teléfono y el WhatsApp de Secretaría no están publicados (AGENTS.md §7.5).
+    reply: "Podés escribir a Secretaría a {email} o dejar tu consulta en el formulario de contacto del sitio. El teléfono y el WhatsApp de Secretaría todavía no están publicados."
+    sources: ["/contact"]
 
   costos:
     etiqueta: los costos

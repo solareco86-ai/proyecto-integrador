@@ -20,6 +20,9 @@ class Simbolo:
     categoria: str
     valor: str
     texto: str
+    # Forma que también se usa fuera del instituto ("precio", "datos"): solo
+    # sostiene una intención si la consulta no trae palabras sin reconocer.
+    debil: bool = False
 
 
 @dataclass(frozen=True)

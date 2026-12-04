@@ -15,7 +15,9 @@ controlado. En notación DCG (ver docs/eje1-gramatica-intenciones.md):
     anio(N)         --> [marca_anio], [ord(N)].
 
 La unificación falla (consulta rechazada) si aparecen dos carreras, dos años
-o dos trámites distintos en la misma consulta.
+o dos trámites distintos en la misma consulta. También se rechaza la consulta
+cuyas únicas pistas son formas débiles ("precio", "datos") y que además trae
+palabras sin reconocer: "precio del dólar" no es una consulta de costos.
 """
 
 from dataclasses import dataclass
@@ -39,6 +41,9 @@ REGLA_CARRERA = "consulta_carrera"
 REGLA_SALUDO = "saludo"
 REGLA_CONFLICTO = "conflicto_entidades"
 REGLA_SIN_NUCLEO = "sin_nucleo"
+REGLA_SIN_CONTEXTO = "sin_contexto"
+
+_CATEGORIAS_NUCLEARES = (CATEGORIA_TRAMITE, CATEGORIA_CARRERA, CATEGORIA_NUCLEO)
 
 INTENCION_INFO_CARRERA = "info_carrera"
 INTENCION_SALUDO = "saludo"
@@ -137,6 +142,9 @@ class GramaticaIntencionesService:
         except ConflictoDeUnificacionError as conflicto:
             return self._rechazo(REGLA_CONFLICTO, conflicto.rasgo, self._valores(simbolos, conflicto.rasgo))
 
+        if self._solo_pistas_debiles(simbolos):
+            return self._rechazo(REGLA_SIN_CONTEXTO)
+
         entidades = Entidades(carrera=rasgos.carrera, anio=rasgos.anio, tramite=rasgos.tramite)
         if rasgos.tramite is not None:
             intencion, regla = rasgos.tramite, REGLA_TRAMITE
@@ -154,6 +162,13 @@ class GramaticaIntencionesService:
             aceptada=True,
             regla=regla,
         )
+
+    @staticmethod
+    def _solo_pistas_debiles(simbolos: list[Simbolo]) -> bool:
+        """Todas las pistas de intención son débiles y hay palabras sin reconocer."""
+        pistas = [s for s in simbolos if s.categoria in _CATEGORIAS_NUCLEARES]
+        hay_ruido = any(s.categoria == CATEGORIA_RUIDO for s in simbolos)
+        return bool(pistas) and hay_ruido and all(s.debil for s in pistas)
 
     @staticmethod
     def _factor_cobertura(simbolos: list[Simbolo]) -> float:
