@@ -60,7 +60,37 @@ flowchart TD
 
 ---
 
-## 3. Mapeo Arquitectónico (Clean Architecture & DDD)
+## 4. Manejo de Fallback y Errores
+
+Cuando el sistema no puede generar una respuesta verificada (intención no reconocida, confianza insuficiente o fuente no disponible), se activa el **fallback institucional seguro**: el usuario es derivado a los canales oficiales de atención (Secretaría, correo `isft199@abc.gob.ar`) sin inventar datos curriculares ni precios, conforme al principio de gratuidad y veracidad académica (AGENTS.md §7.5).
+
+### Escenarios de error y resolución
+
+| Escenario | Componente que lo detecta | Respuesta al cliente | Acción de fallback |
+| :--- | :--- | :--- | :--- |
+| Mensaje vacío o solo espacios | `ChatTextRequest` / Pydantic (`min_length=1`) | HTTP 422 | Sin fallback; el cliente reintenta con texto válido. |
+| Mensaje que supera el largo máximo configurable | `ChatTextRequest` / Pydantic (`max_length` + `field_validator`) | HTTP 422 | Sin fallback; el cliente reduce el mensaje. |
+| Intención no reconocida / confianza insuficiente | `ProcessChatTextUseCase` (`mock_response.yaml`) | `reply` con derivación a Secretaría + `sources: ["/contacto"]` | Derivación a `isft199@abc.gob.ar`. |
+| Fallo de lectura de `data/chat/mock_response.yaml` | `_load_data()` en `ProcessChatTextUseCase` | Valores neutros vacíos (reply `""`, confianza `0.0`) | Sin contenido inventado; cliente deriva a canal oficial. |
+
+### Diagrama de flujo de manejo de errores
+
+```mermaid
+flowchart TD
+    A["POST /api/v1/chat/text"] --> B["Validación Pydantic (ChatTextRequest)"]
+    B -- Vacío / Largo excedido --> C["HTTP 422 Unprocessable Entity"]
+    B -- Válido --> D["Creación entidad Consulta (dominio)"]
+    D --> E["Lectura mock_response.yaml (caso de uso)"]
+    E -- Archivo ausente --> F["Valores neutros (reply vacío, confianza 0.0)"]
+    E -- Disponible --> G["Construcción Respuesta con fuentes verificadas"]
+    G -- Confianza insuficiente --> H["Fallback institucional: derivación a Secretaría / isft199@abc.gob.ar"]
+    G -- Válida --> I["Serialización ChatTextResponse (200 OK)"]
+    F --> H
+    C --> I["Fin sin contenido de negocio"]
+    H --> I
+```
+
+## 5. Mapeo Arquitectónico (Clean Architecture & DDD)
 
 - **Dominio (`src/domain/conversacion/`):**
   - `Consulta`: Representa el mensaje y sesión del usuario.

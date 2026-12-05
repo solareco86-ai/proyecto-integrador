@@ -38,17 +38,12 @@ class ProcessChatTextUseCase:
         if not os.path.exists(self.config_path):
             return {
                 "status": "ok",
-                "modules": {
-                    "nlp_normalization": True,
-                    "intent_classification": False,
-                    "speech_recognition": False,
-                    "information_retrieval": False,
-                },
+                "modules": {},
                 "mock_response": {
-                    "reply": "Respuesta predeterminada del ISFT N° 199.",
-                    "intent": "informacion_general",
-                    "sources": ["/carreras"],
-                    "confidence": 1.0,
+                    "reply": "",
+                    "intent": "",
+                    "sources": [],
+                    "confidence": 0.0,
                 },
             }
         with open(self.config_path, encoding="utf-8") as file:
